@@ -14,7 +14,7 @@ const Post = {
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.outputEncoding = THREE.LinearEncoding;
     const opt = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };
-    this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
+    this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: G.mobile ? 2 : 4 });
     this.h1 = new THREE.WebGLRenderTarget(4, 4, opt); this.h2 = new THREE.WebGLRenderTarget(4, 4, opt);
     this.q1 = new THREE.WebGLRenderTarget(4, 4, opt); this.q2 = new THREE.WebGLRenderTarget(4, 4, opt);
     this.r1 = new THREE.WebGLRenderTarget(4, 4, opt);

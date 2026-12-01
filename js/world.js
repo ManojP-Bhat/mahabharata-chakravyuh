@@ -139,7 +139,7 @@ const World = {
     this.hemi = new THREE.HemisphereLight(0xffe2c0, 0x5a4030, 0.7); scene.add(this.hemi);
     const sun = this.sun = new THREE.DirectionalLight(0xffd8a8, 2.4);
     sun.castShadow = G.settings.quality !== 'low';
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(G.mobile ? 1024 : 2048, G.mobile ? 1024 : 2048);
     const sc = sun.shadow.camera; sc.left = -45; sc.right = 45; sc.top = 45; sc.bottom = -45; sc.near = 1; sc.far = 260;
     sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04;
     scene.add(sun, sun.target);

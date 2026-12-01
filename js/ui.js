@@ -33,6 +33,7 @@ const UI = {
     document.querySelectorAll('.back').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); Sfx.ui(); Main.back(); }));
     $('skip').addEventListener('click', () => Cine.skip());
     $('pauseBtn').addEventListener('click', () => Main.pause());
+    $('objectives').addEventListener('pointerdown', e => { if (G.isTouch) { e.stopPropagation(); $('objectives').classList.toggle('exp'); } });
     // settings bindings
     const S = G.settings;
     const bind = (id, key, num, cb) => { const el = $(id); if (el.type === 'checkbox') el.checked = S[key]; else el.value = S[key]; el.addEventListener('input', () => { S[key] = el.type === 'checkbox' ? el.checked : num ? parseFloat(el.value) : el.value; G.saveSettings(); cb && cb(); }); };
@@ -55,7 +56,13 @@ const UI = {
     if (!who || !G.settings.subtitles) { el.classList.add('hidden'); return; }
     el.classList.remove('hidden'); $('subWho').textContent = who; $('subWho').className = who; $('subTxt').textContent = text;
   },
-  prompt(label) { const p = $('prompt'); if (label) { p.textContent = G.isTouch ? label.replace('[E]', '[Use]') : label; p.classList.remove('hidden'); } else p.classList.add('hidden'); },
+  prompt(label) {
+    if (label === this._lastPrompt) return; this._lastPrompt = label;
+    const p = $('prompt'); if (label) { p.textContent = label; p.classList.remove('hidden'); } else p.classList.add('hidden');
+    const u = $('tUse'); if (!u) return;
+    u.classList.toggle('hidden', !label);
+    if (label) { const t = label.replace('[E] ', ''); $('tUseTxt').textContent = /bless/i.test(t) ? 'BLESSING' : /herb/i.test(t) ? 'HERB' : /drum/i.test(t) ? 'SUMMON' : 'USE'; }
+  },
   toast(text, cls = '') {
     const t = document.createElement('div'); t.className = 'toast ' + cls; t.textContent = text;
     const c = $('toasts'); c.appendChild(t); while (c.children.length > 3) c.removeChild(c.firstChild);
@@ -99,10 +106,11 @@ const UI = {
     const a = document.createElement('div'); a.className = 'dmgArc'; a.style.transform = `rotate(${rel}deg)`;
     $('dmgdir').appendChild(a); setTimeout(() => a.style.opacity = 0, 400); setTimeout(() => a.remove(), 1300);
   },
-  bossBar(b) { this.boss = b; $('bossbar').classList.toggle('hidden', !b); },
+  bossBar(b) { this.boss = b; $('bossbar').classList.toggle('hidden', !b); document.body.classList.toggle('boss', !!b); },
   renderObjectives() {
     const L = $('objList'); if (!L) return;
-    L.innerHTML = Mission.objs.map(o => `<div class="ob ${o.done ? 'done' : ''}"><div class="ck"></div><div>${o.text}${o.need > 1 ? `<span class="pr">(${o.cur}/${o.need})</span>` : ''}</div></div>`).join('');
+    let firstOpen = true;
+    L.innerHTML = Mission.objs.map(o => { const cls = o.done ? 'done' : firstOpen ? (firstOpen = false, '') : 'rest'; return `<div class="ob ${cls}"><div class="ck"></div><div>${o.text}${o.need > 1 ? `<span class="pr">(${o.cur}/${o.need})</span>` : ''}</div></div>`; }).join('');
     const titles = { story: 'MISSION 1 · THE CHAKRAVYUHA', training: 'TRAINING ARENA', survival: 'CHAKRAVYUHA SURVIVAL', boss: 'BOSS BATTLE · JAYADRATHA' };
     document.querySelector('#objectives .oh').textContent = titles[G.mode] || '';
   },

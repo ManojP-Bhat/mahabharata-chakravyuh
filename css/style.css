@@ -212,3 +212,95 @@ body.touch #subtitle { bottom: 30vh; }
 body.touch #tObj { top: auto; bottom: calc(8vh + 160px); left: calc(6vw + 50px); }
 body.touch #weapons { top: 64%; }
 body.touch .tabhint { display: none; }
+
+/* =====================================================================
+   MOBILE-FIRST LAYOUT (landscape phone, Free Fire-style controls)
+   ===================================================================== */
+:root { --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); }
+#stickZone, #lookZone { position: absolute; pointer-events: auto; touch-action: none; }
+#stickZone { left: 0; top: 28%; bottom: 0; width: 42%; }
+#lookZone { left: 42%; right: 0; top: 0; bottom: 0; }
+body.touch #stick { left: calc(var(--sl) + 6vw); bottom: calc(var(--sb) + 8vh); top: auto; width: 140px; height: 140px; pointer-events: none; opacity: .5; transition: opacity .15s; z-index: 2;
+  background: radial-gradient(circle, rgba(255,220,150,.06) 0 40%, rgba(40,10,4,.45) 41% 100%); border: 2px solid rgba(240,200,110,.55); box-shadow: 0 0 18px rgba(0,0,0,.35); }
+body.touch #stick.on { opacity: 1; }
+body.touch #knob { width: 60px; height: 60px; margin: -30px; background: radial-gradient(circle at 35% 30%, #fff0c0, #e0a83a 55%, #8a5a14); box-shadow: 0 0 14px rgba(255,190,80,.6); }
+#stick .sprintTag { position: absolute; left: 50%; top: -24px; transform: translateX(-50%); font-size: 10px; letter-spacing: 2px; color: #ffd870; opacity: 0; transition: opacity .15s; text-shadow: 0 0 6px #000; }
+#stick.sprint { border-color: #ffd060; box-shadow: 0 0 22px rgba(255,200,80,.6); } #stick.sprint .sprintTag { opacity: 1; }
+#tbtns { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+body.touch #tbtns .tb { position: absolute; width: 58px; height: 58px; padding: 0; border-radius: 50%; pointer-events: auto; touch-action: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: #ffe6a8; background: radial-gradient(circle at 40% 30%, rgba(110,40,14,.72), rgba(26,8,2,.78) 70%); border: 2px solid rgba(240,196,100,.7);
+  box-shadow: 0 2px 10px rgba(0,0,0,.45), inset 0 0 10px rgba(255,200,100,.15); -webkit-tap-highlight-color: transparent; transition: transform .06s; }
+body.touch #tbtns .tb svg { width: 52%; height: 52%; }
+body.touch #tbtns .tb i { font-style: normal; font-size: 8px; letter-spacing: 1px; margin-top: 1px; color: #e8c890; }
+body.touch #tbtns .tb.press { transform: scale(.9); }
+body.touch #tbtns .tb.on { background: radial-gradient(circle at 40% 30%, #ffd98a, #c0801c 70%); color: #2a0a02; border-color: #fff0c0; box-shadow: 0 0 18px rgba(255,190,70,.75); }
+body.touch #tbtns .tb.on i { color: #3a1004; }
+body.touch #tShoot { width: 104px !important; height: 104px !important; right: calc(var(--sr) + 30px); bottom: calc(var(--sb) + 34px); left: auto; top: auto;
+  background: radial-gradient(circle at 40% 30%, rgba(200,60,20,.85), rgba(70,10,2,.9) 72%) !important; border: 3px solid #ffcf70 !important; }
+body.touch #tShoot svg { width: 58% !important; height: 58% !important; }
+body.touch #tShootL { width: 66px !important; height: 66px !important; left: calc(var(--sl) + 4vw); top: 30%; right: auto; bottom: auto;
+  background: radial-gradient(circle at 40% 30%, rgba(200,60,20,.75), rgba(70,10,2,.85) 72%) !important; }
+body.touch #tJump { right: calc(var(--sr) + 52px); bottom: calc(var(--sb) + 156px); left: auto; top: auto; }
+body.touch #tDodge { right: calc(var(--sr) + 146px); bottom: calc(var(--sb) + 128px); left: auto; top: auto; }
+body.touch #tAim { right: calc(var(--sr) + 150px); bottom: calc(var(--sb) + 40px); left: auto; top: auto; }
+body.touch #tCrouch { right: calc(var(--sr) + 226px); bottom: calc(var(--sb) + 18px); left: auto; top: auto; width: 50px; height: 50px; }
+body.touch #tSprint { left: calc(var(--sl) + 6vw + 150px); bottom: calc(var(--sb) + 8vh + 92px); right: auto; top: auto; width: 44px !important; height: 44px !important; }
+body.touch #tUse { right: calc(var(--sr) + 128px); bottom: calc(var(--sb) + 212px); left: auto; top: auto; width: 64px; height: 64px; border-color: #ffe08a; animation: usePulse 1.2s infinite; }
+body.touch #tUse b { font-size: 20px; color: #fff3c8; line-height: 1; } body.touch #tUse i { font-size: 8px; max-width: 58px; overflow: hidden; white-space: nowrap; }
+@keyframes usePulse { 50% { box-shadow: 0 0 22px rgba(255,210,100,.85); } }
+body.touch #tObj { display: flex !important; left: calc(var(--sl) + 10px); top: calc(var(--st) + 128px); right: auto; bottom: auto; width: 40px !important; height: 40px !important; }
+body.touch #tbtns .tb.hidden { display: none !important; }
+body.touch #tbtns .tb.sm svg { width: 58%; height: 58%; }
+
+/* phone HUD */
+body.touch #hudTL { left: calc(var(--sl) + 8px); top: calc(var(--st) + 6px); transform: scale(.7); transform-origin: top left; }
+body.touch #objectives { left: calc(var(--sl) + 56px); top: calc(var(--st) + 66px); width: 250px; transform: scale(.8); transform-origin: top left; pointer-events: auto; padding: 7px 10px; }
+body.touch #objectives .oh { font-size: 10px; margin-bottom: 3px; padding-bottom: 3px; }
+body.touch #objectives:not(.exp) .ob.done, body.touch #objectives:not(.exp) .ob.rest { display: none; }
+body.touch #objectives::after { display: none; }
+body.touch #hudTR { right: calc(var(--sr) + 8px); top: calc(var(--st) + 6px); transform: scale(.6); }
+body.touch #compassWrap { top: calc(var(--st) + 4px); } body.touch #compass { width: 240px; height: 24px; } body.touch #compassStrip span { top: 3px; font-size: 11px; }
+body.touch #compassMark { top: 10px; font-size: 11px; } body.touch #stageLine { font-size: 10px; margin-top: 2px; }
+body.touch #pauseBtn { top: calc(var(--st) + 6px); margin-left: 130px; width: 36px; height: 28px; font-size: 12px; }
+body.touch #subtitle { top: calc(var(--st) + 56px); bottom: auto; max-width: 54vw; padding: 5px 14px 6px; }
+body.touch #subWho { font-size: 9px; margin-bottom: 1px; } body.touch #subTxt { font-size: 13px; line-height: 1.3; }
+body.touch #prompt { display: none !important; }
+body.touch #weapons { top: auto !important; bottom: calc(var(--sb) + 4px) !important; left: 50% !important; right: auto !important; flex-direction: row !important; transform: translateX(-50%) scale(.66) !important; transform-origin: bottom center !important; gap: 6px; z-index: 4; }
+body.touch .wslot.sel { transform: translateY(-4px); }
+body.touch #bossbar { top: calc(var(--st) + 52px); width: 46vw; } body.touch #bossbar .bn { font-size: 12px; } body.touch #bossbar .bb { height: 8px; }
+body.touch #toasts { top: calc(var(--st) + 100px); } body.touch .toast { font-size: 12px; padding: 4px 10px; }
+body.touch #combo { right: 30%; top: 22%; font-size: 22px; }
+body.touch #banner .b2 { font-size: 28px; } body.touch #banner { top: 24%; }
+body.touch #unlock .u1 { font-size: 28px; } body.touch #unlock { top: 18%; }
+body.touch #aware { top: calc(50% - 64px); transform: translateX(-50%) scale(.8); }
+body.touch #crosshair { width: 64px; height: 64px; }
+body.touch .pop { font-size: 14px; }
+body.touch #dmgdir .dmgArc { width: 200px; height: 200px; margin: -100px; }
+body.touch.cine #touch { display: none !important; }
+
+/* rotate-your-phone screen */
+#rotate { display: none; position: fixed; inset: 0; z-index: 60; background: radial-gradient(ellipse, #3a1006, #0a0200 75%); color: #f5d78a; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px; }
+#rotate .phone { width: 52px; height: 92px; border: 3px solid #f5d78a; border-radius: 10px; margin-bottom: 26px; animation: rot 2.2s ease-in-out infinite; box-shadow: 0 0 20px rgba(245,215,138,.4); }
+#rotate .rt1 { font-size: 24px; letter-spacing: 3px; } #rotate .rt2 { font-size: 13px; color: #c8a870; margin-top: 8px; font-style: italic; }
+@keyframes rot { 0%, 20% { transform: rotate(0); } 50%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+@media (orientation: portrait) { body.touch #rotate { display: flex; } }
+
+/* small landscape screens (phones): compact menus */
+@media (max-height: 480px) {
+  .title { font-size: 30px; letter-spacing: 7px; } .sub { font-size: 13px; letter-spacing: 8px; } .tag { font-size: 12px; margin: 4px 0 10px; }
+  .btns { width: 300px; gap: 5px; } .mbtn { padding: 5px 12px; font-size: 14px; } .mbtn small { font-size: 10px; }
+  #menu { padding-left: calc(var(--sl) + 5vw); } #best { margin-top: 6px; font-size: 11px; } .credit { font-size: 10px; bottom: 6px; }
+  .card { padding: 12px 18px; max-height: 94vh; } .card h2 { font-size: 20px; margin-bottom: 8px; padding-bottom: 6px; } .card h3 { font-size: 11px; margin: 6px 0 4px; }
+  .card table { font-size: 12px; } .card td { padding: 2px 4px; } .card label { margin: 6px 0; font-size: 13px; } .card .mbtn { margin-bottom: 5px; }
+  #resHead .t { font-size: 24px; } #resStars { font-size: 26px; margin: 4px 0; } #resGrid { gap: 6px; margin: 8px 0; } #resGrid div { padding: 5px; } #resGrid b { font-size: 17px; }
+  .mandala { width: 520px; height: 520px; margin-top: -260px; left: -200px; }
+}
+@media (min-height: 600px) { body.touch #tbtns { zoom: 1.25; } body.touch #stick { zoom: 1.2; } }
+
+body.touch #tShootL { top: 40%; }
+body.touch #tObj { top: calc(var(--st) + 8px) !important; left: calc(var(--sl) + 186px) !important; width: 34px !important; height: 34px !important; }
+body.touch #objectives { width: 210px; }
+body.touch #subtitle { max-width: 46vw; }
+body.touch #tObj { left: calc(var(--sl) + 258px) !important; top: calc(var(--st) + 12px) !important; }
+body.touch #tUse { right: calc(var(--sr) + 222px); bottom: calc(var(--sb) + 96px); }
+body.touch.boss #subtitle { top: calc(var(--st) + 86px); }

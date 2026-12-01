@@ -92,8 +92,8 @@ const FX = {
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
     });
     const hi = G.settings.quality !== 'low';
-    this.add = new ParticleSystem(hi ? 7000 : 3000, true);
-    this.norm = new ParticleSystem(hi ? 4000 : 1800, false);
+    this.add = new ParticleSystem(hi && !G.mobile ? 7000 : 3500, true);
+    this.norm = new ParticleSystem(hi && !G.mobile ? 4000 : 2000, false);
     scene.add(this.add.points, this.norm.points);
     // fixed pool of point lights (never added/removed to avoid shader recompiles)
     for (let i = 0; i < 5; i++) { const l = new THREE.PointLight(0xff8800, 0, 18, 2); l.userData = { t: 0, d: 1, i: 0 }; scene.add(l); this.lights.push(l); }

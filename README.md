@@ -8,6 +8,17 @@ You break through the Kaurava **Chakravyuha** ring by ring to reach **Jayadratha
 **Look & feel:** a cinematic, stylized 3D world. It has a lush valley with wind-swept grass and wildflowers, groves of trees, sandstone cliffs, and a waterfall that feeds a sacred lotus lake. You'll see golden sun shafts, floating motes, HDR bloom and filmic colour grading. The characters are sculpted, with rim lighting, saffron dhotis, angavastram sashes, crowns and jewellery.
 (The Graphics setting "Low" turns post-processing off for slower PCs.)
 
+## Play on your phone (recommended)
+Open **https://manojp-bhat.github.io/mahabharata-chakravyuh/** in Chrome (Android) or Safari (iPhone), then turn the phone sideways.
+- **Install it like an app:** in Chrome, tap ⋮ → **Add to Home screen**; in Safari, tap Share → **Add to Home Screen**. It then opens full-screen in landscape with its own icon.
+- **Touch controls:**
+  - **Move:** the left joystick appears wherever your thumb lands. Push it fully forward to auto-sprint.
+  - **Look:** swipe the right side of the screen. This also works while you hold a fire button.
+  - **Shoot:** hold the big bow button to draw and release to loose. A second bow button on the left lets you shoot while steering.
+  - **Other actions:** SCOPE, JUMP, ROLL and CROUCH buttons. A golden USE button appears next to Krishna's chariot, herbs and the training drum.
+  - **Weapons:** the weapon row is at the bottom. Tap ☰ for the mission panel and ❚❚ to pause.
+- Phones get tuned graphics automatically, and the phone vibrates on hits and kills.
+
 ## How to run
 No installation needed.
 - **Windows:** double-click **`Play Game.bat`**. It opens the game in its own full-screen window using Edge or Chrome.

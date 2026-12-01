@@ -8,7 +8,7 @@ const Main = {
     const canvas = $('game');
     const hi = G.settings.quality !== 'low';
     const R = G.renderer = new THREE.WebGLRenderer({ canvas, antialias: hi, powerPreference: 'high-performance', preserveDrawingBuffer: /shot=/.test(location.search) });
-    R.setPixelRatio(Math.min(devicePixelRatio, hi ? 1.5 : 1));
+    R.setPixelRatio(Math.min(devicePixelRatio, G.mobile ? (hi ? 1.35 : 1) : (hi ? 1.5 : 1)));
     R.setSize(innerWidth, innerHeight);
     R.outputEncoding = THREE.sRGBEncoding;
     R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
@@ -53,7 +53,17 @@ const Main = {
     if (!$('objPanel').classList.contains('hidden')) { UI.objPanel(false); return; }
     if (G.state === 'paused') this.resume();
   },
+  goFullscreen() {
+    if (!G.isTouch || this.shotMode) return;
+    const el = document.documentElement;
+    try {
+      const p = (el.requestFullscreen || el.webkitRequestFullscreen || (() => null)).call(el, { navigationUI: 'hide' });
+      const lock = () => { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { }); } catch (e) { } };
+      if (p && p.then) p.then(lock).catch(() => { }); else lock();
+    } catch (e) { }
+  },
   startMode(mode) {
+    this.goFullscreen();
     Sfx.init(); UI.hideScreens(); this.menuPose = false;
     G.state = 'playing'; G.timeScale = 1;
     Mission.won = false; Mission.gate1Open = Mission.gate2Open = Mission.gate3Open = false; Mission.eclipsed = false; Mission.boss = null; Mission.triedAstras = null;

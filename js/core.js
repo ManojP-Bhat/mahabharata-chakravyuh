@@ -104,6 +104,9 @@ const G = {
 };
 
 try { Object.assign(G.settings, JSON.parse(localStorage.getItem('chakravyuh_settings') || '{}')); } catch (e) { }
+// phones & small tablets get a tuned renderer (resolution, shadows, foliage density)
+G.mobile = G.isTouch && Math.min(screen.width, screen.height) <= 900;
+G.buzz = ms => { try { if (G.isTouch && navigator.vibrate) navigator.vibrate(ms); } catch (e) { } };
 G.saveSettings = () => { try { localStorage.setItem('chakravyuh_settings', JSON.stringify(G.settings)); } catch (e) { } };
 
 const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();

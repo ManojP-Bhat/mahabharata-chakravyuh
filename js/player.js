@@ -72,7 +72,7 @@ class Player extends Unit {
     amt *= diff * (this.crouch && info.ranged ? 0.8 : 1);
     this.hp -= amt; this.lastHurt = 0; this.hitT = 0.3;
     G.stats.dmgTaken += amt;
-    Sfx.hurt(); FX.shake(info.melee ? 0.3 : 0.18);
+    Sfx.hurt(); FX.shake(info.melee ? 0.3 : 0.18); G.buzz(info.melee ? 45 : 25);
     UI.hurt(amt, info.source ? info.source.pos : null);
     if (info.knock && info.dir) { this.vel.x += info.dir.x * info.knock; this.vel.z += info.dir.z * info.knock; }
     if (info.knock > 6) { this.drawing = false; this.draw = 0; }
@@ -212,7 +212,7 @@ class Player extends Unit {
         else { UI.toast(`${ARROWS[this.weapon].name} is recharging…`); Sfx.uiHover(); }
       }
       if (this.drawing) {
-        this.draw = Math.min(1, this.draw + dt / 0.6);
+        this.draw = Math.min(1, this.draw + dt / (G.isTouch ? 0.42 : 0.6));
         if (!I.fire) {
           if (this.draw > 0.12) this.release(); else this.drawing = false;
         }
@@ -242,7 +242,8 @@ class Player extends Unit {
     this.rig.root.rotation.y = this.yaw;
   }
   release() {
-    const id = this.weapon, power = this.draw;
+    const id = this.weapon, power = G.isTouch ? Math.max(this.draw, 0.7) : this.draw;
+    G.buzz(12);
     this.drawing = false; this.draw = 0; this.shotCd = 0.18;
     if (id !== 'normal') this.astra[id].charges--;
     const origin = this.rig.J.handL.getWorldPosition(new THREE.Vector3());

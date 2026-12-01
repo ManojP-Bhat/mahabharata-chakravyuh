@@ -180,17 +180,18 @@ const Mission = {
   stage0() {
     this.setStage(0, 'Battlefield Preparation', World.campPos.clone());
     this.walked = 0; this.sprintT = 0; this._last = G.player.pos.clone();
-    this.addObj('move', 'Walk with W A S D (or the joystick)', 1);
-    this.addObj('sprint', 'Sprint with Shift', 1);
-    this.addObj('dodge', 'Dodge-roll with Q', 1);
-    this.addObj('jump', 'Jump with Space', 1);
+    const T = G.isTouch;
+    this.addObj('move', T ? 'Move with the left joystick' : 'Walk with W A S D', 1);
+    this.addObj('sprint', T ? 'Push the joystick fully forward to sprint' : 'Sprint with Shift', 1);
+    this.addObj('dodge', T ? 'Tap ROLL to dodge' : 'Dodge-roll with Q', 1);
+    this.addObj('jump', T ? 'Tap JUMP' : 'Jump with Space', 1);
     Story.say('Krishna', 'First, move as a warrior moves. Walk, run, leap, and roll away from danger.');
     this.dummies = World.dummySpots.map(p => new Dummy(p));
   },
   stage0b() {
     if (this.obj('dummies')) return;
-    this.addObj('dummies', 'Hold Right Mouse to aim, Left Mouse to draw and loose. Strike the targets', 3);
-    Story.say('Krishna', 'Now the Gandiva. Hold to aim, draw the string, and release. A full draw flies truest. Strike the three targets.');
+    this.addObj('dummies', G.isTouch ? 'Hold the bow button to draw, release to shoot. Strike the targets' : 'Hold Right Mouse to aim, Left Mouse to draw and loose. Strike the targets', 3);
+    Story.say('Krishna', G.isTouch ? 'Now the Gandiva. Hold the bow button to draw, swipe to aim, and release. Strike the three targets.' : 'Now the Gandiva. Hold to aim, draw the string, and release. A full draw flies truest. Strike the three targets.');
   },
   stage0c() {
     if (this.obj('spar')) return;
@@ -200,8 +201,8 @@ const Mission = {
   },
   stage0d() {
     if (this.obj('bless')) return;
-    this.addObj('bless', "Approach Krishna's chariot and press E", 1);
-    Story.say('Krishna', 'Well struck. Come to my chariot, Partha. Whenever you are wounded, my blessing will restore you. Press E.');
+    this.addObj('bless', G.isTouch ? "Go to Krishna's chariot and tap BLESSING" : "Approach Krishna's chariot and press E", 1);
+    Story.say('Krishna', G.isTouch ? 'Well struck. Come to my chariot, Partha. Whenever you are wounded, my blessing will restore you.' : 'Well struck. Come to my chariot, Partha. Whenever you are wounded, my blessing will restore you. Press E.');
   },
 
   // ---------- Stage 2: enter the formation ----------
@@ -446,7 +447,7 @@ const Mission = {
         S.score += Math.round(sc);
         UI.feed(`<b class="pv">Arjuna</b> <span class="wpn">➶ ${wname || 'Bana'}${info.head ? ' ✦' : ''}</span> <b class="kv">${unit.name}</b>`);
         if (S.combo >= 2) UI.combo(S.combo);
-        Guide.onKill();
+        Guide.onKill(); G.buzz([15, 40, 25]);
       } else if (info && info.source && info.source.team === 'pandava') {
         UI.feed(`<b class="pv">${info.source.name}</b> <span class="wpn">⚔</span> <b class="kv">${unit.name}</b>`);
         if (info.source === this.bhima) this.bhimaKills++;

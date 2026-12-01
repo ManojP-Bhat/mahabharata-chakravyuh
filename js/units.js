@@ -227,6 +227,10 @@ class Warrior extends Unit {
     this.place(dt);
     // footsteps
     if (speed > 2.5 && Math.random() < dt * 3 && this.pos.distanceToSquared(G.camera.position) < 400) Sfx.step(this.pos, true);
+    // distance culling: far warriors are hidden and not animated
+    const cd2 = this.pos.distanceToSquared(G.camera.position), far = G.mobile ? 62 : 110;
+    rig.root.visible = cd2 < far * far || this.isBoss;
+    if (!rig.root.visible) { if (this.rollT > 0) this.rollT -= dt; return; }
     // animation
     Chars.animate(rig, {
       speed: speed > 0.1 ? speed : 0, attack: attackAnim, block, hit: this.hitT, stagger: this.staggerT > 0 ? 1 : 0,

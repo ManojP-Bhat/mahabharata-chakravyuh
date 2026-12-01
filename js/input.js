@@ -63,46 +63,70 @@ const Input = {
       if (mx || my || !G.isTouch) { s.moveX = mx; s.moveY = my; }
       s.sprint = !!(k.ShiftLeft || k.ShiftRight) || this.touchSprint;
     }
-    if (G.isTouch) { s.aim = this.touchAim || s.fire; s.sprint = s.sprint || this.touchSprint; }
+    if (G.isTouch) { s.aim = this.touchAim || s.fire; s.sprint = !!(this.touchSprint || this.autoSprint || (this.kbUsed && (k.ShiftLeft || k.ShiftRight))); }
   },
   endFrame() { const s = this.s; s.firePressed = s.jumpPressed = s.dodgePressed = s.crouchPressed = s.interactPressed = false; s.weaponPressed = 0; s.wheel = 0; },
 
   initTouch() {
     document.body.classList.add('touch');
-    const s = this.s, stick = $('stick'), knob = $('knob');
-    let sid = null, cx = 0, cy = 0;
-    stick.addEventListener('pointerdown', e => { Sfx.init(); sid = e.pointerId; const r = stick.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; stick.setPointerCapture(sid); move(e); });
+    const s = this.s, stick = $('stick'), knob = $('knob'), zone = $('stickZone'), lookZ = $('lookZone');
+    const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) { } };
+    this.buzz = buzz;
+    // ---- floating joystick: appears where the left thumb lands ----
+    let sid = null, cx = 0, cy = 0; const R = 56;
+    const place = (x, y) => { stick.style.left = (x - 70) + 'px'; stick.style.top = (y - 70) + 'px'; stick.style.bottom = 'auto'; };
     const move = e => {
       if (e.pointerId !== sid) return;
-      let dx = e.clientX - cx, dy = e.clientY - cy; const d = Math.hypot(dx, dy), m = 60;
-      if (d > m) { dx = dx / d * m; dy = dy / d * m; }
+      let dx = e.clientX - cx, dy = e.clientY - cy; const d = Math.hypot(dx, dy);
+      if (d > R) { dx = dx / d * R; dy = dy / d * R; }
       knob.style.transform = `translate(${dx}px,${dy}px)`;
-      s.moveX = dx / m; s.moveY = -dy / m;
-      this.touchSprint = d > m * 0.98 && this.autoSprint;
+      s.moveX = dx / R; s.moveY = -dy / R;
+      const sp = d >= R * 0.95 && -dy / R > 0.82;   // push fully forward = auto-sprint
+      if (sp !== this.autoSprint) { this.autoSprint = sp; stick.classList.toggle('sprint', sp); if (sp) buzz(8); }
     };
-    stick.addEventListener('pointermove', move);
-    const end = e => { if (e.pointerId !== sid) return; sid = null; knob.style.transform = ''; s.moveX = s.moveY = 0; };
-    stick.addEventListener('pointerup', end); stick.addEventListener('pointercancel', end);
-    // swipe camera on free screen area (and while holding shoot)
+    zone.addEventListener('pointerdown', e => {
+      Sfx.init(); if (sid !== null) return;
+      sid = e.pointerId; cx = e.clientX; cy = e.clientY; place(cx, cy); stick.classList.add('on');
+      try { zone.setPointerCapture(sid); } catch (_) { } move(e);
+    });
+    zone.addEventListener('pointermove', move);
+    const end = e => {
+      if (e.pointerId !== sid) return; sid = null; knob.style.transform = ''; s.moveX = s.moveY = 0;
+      this.autoSprint = false; stick.classList.remove('on', 'sprint'); stick.style.left = stick.style.top = stick.style.bottom = '';
+    };
+    zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
+    // ---- swipe to look (right side, and while holding a fire button) ----
     const looks = new Map();
-    const cam = (e) => { const l = looks.get(e.pointerId); if (!l) return; s.lookX += (e.clientX - l.x) * 2.2; s.lookY += (e.clientY - l.y) * 2.2; l.x = e.clientX; l.y = e.clientY; };
-    this.canvas.addEventListener('pointerdown', e => { Sfx.init(); if (e.clientX > innerWidth * 0.35) looks.set(e.pointerId, { x: e.clientX, y: e.clientY }); });
-    addEventListener('pointermove', cam);
+    const k = () => 2.0 * Math.max(0.8, 900 / Math.max(innerWidth, 500));
+    const lookMove = e => { const l = looks.get(e.pointerId); if (!l) return; s.lookX += (e.clientX - l.x) * k(); s.lookY += (e.clientY - l.y) * k(); l.x = e.clientX; l.y = e.clientY; };
+    lookZ.addEventListener('pointerdown', e => { Sfx.init(); looks.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { lookZ.setPointerCapture(e.pointerId); } catch (_) { } });
+    addEventListener('pointermove', lookMove);
     const lend = e => looks.delete(e.pointerId);
     addEventListener('pointerup', lend); addEventListener('pointercancel', lend);
-    const btn = (id, down, up) => {
-      const b = $(id);
-      b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); Sfx.init(); down(b); if (id === 'tShoot') { looks.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { b.setPointerCapture(e.pointerId); } catch (_) { } } });
-      if (up) { b.addEventListener('pointerup', e => up(b)); b.addEventListener('pointercancel', e => up(b)); b.addEventListener('pointerleave', e => { if (id !== 'tShoot') up(b); }); }
+    // ---- buttons ----
+    const btn = (id, down, up, drag) => {
+      const b = $(id); if (!b) return;
+      b.addEventListener('pointerdown', e => {
+        e.preventDefault(); e.stopPropagation(); Sfx.init(); down(b); b.classList.add('press');
+        if (drag) looks.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        try { b.setPointerCapture(e.pointerId); } catch (_) { }
+      });
+      const u = () => { b.classList.remove('press'); if (up) up(b); };
+      b.addEventListener('pointerup', u); b.addEventListener('pointercancel', u);
+      b.addEventListener('contextmenu', e => e.preventDefault());
     };
-    btn('tShoot', b => { s.fire = true; s.firePressed = true; b.classList.add('on'); }, b => { s.fire = false; b.classList.remove('on'); });
+    const fireDown = b => { s.fire = true; s.firePressed = true; b.classList.add('on'); buzz(6); };
+    const fireUp = b => { s.fire = false; b.classList.remove('on'); };
+    btn('tShoot', fireDown, fireUp, true);
+    btn('tShootL', fireDown, fireUp, true);
     btn('tAim', b => { this.touchAim = !this.touchAim; b.classList.toggle('on', this.touchAim); });
     btn('tJump', () => s.jumpPressed = true);
-    btn('tDodge', () => s.dodgePressed = true);
+    btn('tDodge', () => { s.dodgePressed = true; buzz(10); });
+    btn('tCrouch', b => { s.crouchPressed = true; setTimeout(() => b.classList.toggle('on', G.player && G.player.crouch), 30); });
     btn('tSprint', b => { this.touchSprint = !this.touchSprint; b.classList.toggle('on', this.touchSprint); });
-    btn('tCrouch', () => s.crouchPressed = true);
-    btn('tUse', () => s.interactPressed = true);
+    btn('tUse', () => { s.interactPressed = true; buzz(10); });
     btn('tObj', () => UI.objPanel($('objPanel').classList.contains('hidden')));
-    $('tObj').style.display = 'block';
+    // keyboard on a tablet still works
+    addEventListener('keydown', () => { this.kbUsed = true; }, { once: true });
   }
 };

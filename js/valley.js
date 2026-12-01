@@ -224,7 +224,7 @@ const Valley = {
     }
     blade.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const mat = this.windify(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.8 }), 0.0, 0.32, 'grass');
-    const N = G.settings.quality === 'low' ? 14000 : 52000;
+    const N = G.settings.quality === 'low' ? 10000 : G.mobile ? 20000 : 52000;
     const im = new THREE.InstancedMesh(blade, mat, N);
     const c = new THREE.Color();
     let n = 0, tries = 0;
@@ -242,10 +242,11 @@ const Valley = {
     im.count = n; im.receiveShadow = true; scene.add(im);
     // wildflowers: marigold, lotus-pink, white jasmine, purple
     const fg = new THREE.IcosahedronGeometry(0.09, 0); fg.translate(0, 0.55, 0);
-    const fl = new THREE.InstancedMesh(fg, this.windify(new THREE.MeshStandardMaterial({ roughness: 0.6 }), 0.0, 0.25, 'flower'), 4500);
+    const FN = G.mobile ? 1800 : 4500;
+    const fl = new THREE.InstancedMesh(fg, this.windify(new THREE.MeshStandardMaterial({ roughness: 0.6 }), 0.0, 0.25, 'flower'), FN);
     const fcols = [0xffa020, 0xff6a9a, 0xfff6e0, 0xb070ff, 0xffd030];
     let f = 0;
-    for (let i = 0; i < 12000 && f < 4500; i++) {
+    for (let i = 0; i < 12000 && f < FN; i++) {
       const a = Math.random() * TAU, d = 100 + Math.random() * 130, x = Math.sin(a) * d, z = Math.cos(a) * d;
       if (this.lakeFactor(x, z) < 1.4 || U.fbm(x * 0.04 + 20, z * 0.04, 2) < 0.52) continue;
       fl.setMatrixAt(f, U.mat(null, x, World.heightAt(x, z), z, 0, 0, 0, 1, U.rand(0.6, 1.3), 1));
