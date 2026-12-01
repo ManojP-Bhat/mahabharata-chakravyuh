@@ -7,11 +7,11 @@
 class KrishnaChariot {
   constructor() {
     const g = this.grp = new THREE.Group();
-    this.chariot = World.chariotModel({ canopy: 0xe0a020, wood: 0x7a4a20 });
+    this.chariot = World.chariotModel({ wood: 0x7a4a20 });
     this.chariot.traverse(o => { if (o.isMesh) o.castShadow = true; });
     g.add(this.chariot);
     // Hanuman banner (Kapidhvaja)
-    World.makeFlag(this.chariot, U.v3(-0.9, 1.2, -0.7), 'pandava', 4.5);
+    World.makeFlag(this.chariot, U.v3(-1.05, 1.0, 0.85), 'pandava', 3.3);
     // horses
     this.horses = [];
     [[-1.1, 3.6], [-0.37, 3.6], [0.37, 3.6], [1.1, 3.6]].forEach(([x, z]) => {
@@ -49,6 +49,13 @@ class KrishnaChariot {
     const P = G.player;
     this.blessCd = Math.max(0, this.blessCd - dt);
     this.talkT = Math.max(0, this.talkT - dt);
+    if (P && P.mounted) {
+      // Arjuna's war chariot: Krishna drives wherever Partha wills
+      this.pos.copy(P.pos); this.yaw = P.chYaw; this.speed = P.speed || 0;
+      this.sync(dt, this.speed);
+      if (Math.abs(this.speed) > 4 && Math.random() < 0.6) FX.emit('dust', this.pos.clone().add(_v1.set(-Math.sin(this.yaw) * 1.2, 0.2, -Math.cos(this.yaw) * 1.2)), 2, { spd: 1.2, scale: 1.4 });
+      return;
+    }
     let goal = null;
     if (this.mode === 'hold' && this.hold) goal = this.hold;
     else if (P && P.alive) goal = Nav.followGoal(this, 9);
@@ -75,6 +82,7 @@ class KrishnaChariot {
   }
   divineArrive() {
     const P = G.player;
+    if (P && P.mounted) { FX.emit('gold', this.pos.clone().setY(this.pos.y + 1.5), 60, { spd: 3, scale: 1.4 }); return; }
     FX.emit('gold', this.pos.clone().setY(this.pos.y + 1.5), 50, { spd: 3, scale: 1.4 });
     const a = P.camYaw + PI + 0.7;
     const p = U.v3(P.pos.x + Math.sin(a) * 9, 0, P.pos.z + Math.cos(a) * 9);
@@ -96,6 +104,7 @@ class KrishnaChariot {
       h.position.y = Math.abs(Math.sin(t * 10 + i)) * 0.12 * gal;
     });
     Chars.animate(this.krishna, { seated: true, talk: this.talkT > 0, point: this.pointT > 0 }, dt || 0.016);
+    this.krishna.J.shoulderL.rotation.x = this.krishna.J.shoulderR.rotation.x = -0.9 + Math.sin(G.time * 6) * 0.06 * Math.min(1, Math.abs(spd) / 6);
     if (this.pointT > 0) this.pointT -= dt;
     this.aura.material.opacity = 0.28 + Math.sin(t * 2) * 0.08;
     this.halo.rotation.z = t * 0.5;

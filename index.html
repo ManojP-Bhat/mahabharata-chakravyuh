@@ -74,8 +74,8 @@
     <button id="tShoot" class="tb big" aria-label="Shoot"><svg viewBox="0 0 48 48"><path d="M14 6 Q38 24 14 42" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><line x1="14" y1="6" x2="14" y2="42" stroke="currentColor" stroke-width="1.5"/><line x1="8" y1="24" x2="42" y2="24" stroke="currentColor" stroke-width="3"/><path d="M44 24 l-8 -5 v10z" fill="currentColor"/></svg></button>
     <button id="tShootL" class="tb mid" aria-label="Shoot"><svg viewBox="0 0 48 48"><path d="M14 6 Q38 24 14 42" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><line x1="14" y1="6" x2="14" y2="42" stroke="currentColor" stroke-width="1.5"/><line x1="8" y1="24" x2="42" y2="24" stroke="currentColor" stroke-width="3"/><path d="M44 24 l-8 -5 v10z" fill="currentColor"/></svg></button>
     <button id="tAim" class="tb" aria-label="Scope"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="13" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="3" fill="currentColor"/><path d="M24 4v9M24 35v9M4 24h9M35 24h9" stroke="currentColor" stroke-width="3"/></svg><i>SCOPE</i></button>
-    <button id="tJump" class="tb" aria-label="Jump"><svg viewBox="0 0 48 48"><path d="M24 8 L38 24 H30 V40 H18 V24 H10z" fill="currentColor"/></svg><i>JUMP</i></button>
-    <button id="tDodge" class="tb" aria-label="Dodge"><svg viewBox="0 0 48 48"><path d="M36 18 A14 14 0 1 0 38 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M40 10 L38 22 L27 18z" fill="currentColor"/></svg><i>ROLL</i></button>
+    <button id="tJump" class="tb" aria-label="Charge"><svg viewBox="0 0 48 48"><path d="M24 8 L38 24 H30 V40 H18 V24 H10z" fill="currentColor"/></svg><i>CHARGE</i></button>
+    <button id="tDodge" class="tb" aria-label="Swerve"><svg viewBox="0 0 48 48"><path d="M36 18 A14 14 0 1 0 38 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M40 10 L38 22 L27 18z" fill="currentColor"/></svg><i>SWERVE</i></button>
     <button id="tCrouch" class="tb" aria-label="Crouch"><svg viewBox="0 0 48 48"><circle cx="24" cy="10" r="5" fill="currentColor"/><path d="M16 22 h14 l4 10 h-8 l-2 10 h-6 l1 -12 z" fill="currentColor"/></svg><i>CROUCH</i></button>
     <button id="tSprint" class="tb sm" aria-label="Sprint lock"><svg viewBox="0 0 48 48"><path d="M10 14 L22 24 L10 34 M24 14 L36 24 L24 34" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="tUse" class="tb use hidden" aria-label="Use"><b>E</b><i id="tUseTxt">USE</i></button>
@@ -116,15 +116,15 @@
     <h2>Controls</h2>
     <div class="cols">
       <div><h3>PC</h3><table>
-        <tr><td>W A S D</td><td>Move</td></tr><tr><td>Mouse</td><td>Camera</td></tr>
+        <tr><td>W A S D</td><td>Steer the chariot (Krishna drives)</td></tr><tr><td>Mouse</td><td>Camera</td></tr>
         <tr><td>Right mouse</td><td>Aim</td></tr><tr><td>Left mouse (hold)</td><td>Draw · release to shoot</td></tr>
-        <tr><td>Shift</td><td>Sprint</td></tr><tr><td>Space</td><td>Jump</td></tr><tr><td>C</td><td>Crouch (stealth)</td></tr>
-        <tr><td>Q</td><td>Dodge roll</td></tr><tr><td>1 – 5 / wheel</td><td>Arrow / astra select</td></tr>
-        <tr><td>E</td><td>Interact</td></tr><tr><td>Tab</td><td>Mission objectives</td></tr><tr><td>Esc</td><td>Pause</td></tr></table></div>
+        <tr><td>Shift</td><td>Gallop</td></tr><tr><td>Space</td><td>Charge (burst, tramples foes)</td></tr><tr><td>C</td><td>Crouch behind the rail</td></tr>
+        <tr><td>Q</td><td>Swerve (dodge)</td></tr><tr><td>1 – 5 / wheel</td><td>Arrow / astra select</td></tr>
+        <tr><td>E</td><td>Krishna's blessing / gather herb</td></tr><tr><td>Tab</td><td>Mission objectives</td></tr><tr><td>Esc</td><td>Pause</td></tr></table></div>
       <div><h3>Mobile</h3><table>
-        <tr><td>Left joystick</td><td>Move</td></tr><tr><td>Swipe right side</td><td>Camera</td></tr>
+        <tr><td>Left joystick</td><td>Steer the chariot</td></tr><tr><td>Swipe right side</td><td>Camera</td></tr>
         <tr><td>➶ (hold)</td><td>Draw · release to shoot</td></tr><tr><td>◎</td><td>Aim toggle</td></tr>
-        <tr><td>⟲ / ⤒</td><td>Dodge / Jump</td></tr><tr><td>Weapon wheel</td><td>Tap an astra</td></tr></table>
+        <tr><td>SWERVE / CHARGE</td><td>Dodge / speed burst</td></tr><tr><td>Weapon wheel</td><td>Tap an astra</td></tr></table>
         <h3>Divine Weapons</h3><table>
         <tr><td style="color:#ffd8a0">1 Bana</td><td>Normal arrow</td></tr>
         <tr><td style="color:#ff8a40">2 Agni Astra</td><td>Fire burst, burning ground</td></tr>

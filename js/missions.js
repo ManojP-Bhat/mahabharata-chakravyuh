@@ -115,7 +115,7 @@ const Mission = {
     G.chariot.mode = 'follow'; G.chariot.place(World.campPos.clone().add(U.v3(-7, 0, 4)), PI);
     G.difficulty = 1; this.timerOn = false; this.stage = 0; this.bhimaKills = 0; this.twinKills = 0;
     Guide.reset();
-    Interact.add({ pos: () => G.chariot.pos, r: 4.5, label: "[E] Seek Krishna's blessing", cond: () => true, fn: () => { G.chariot.bless(); } });
+    Interact.add({ pos: () => G.chariot.pos, r: 4.5, label: "[E] Krishna's blessing", cond: () => G.chariot.blessCd <= 0 && G.player.hp < G.player.maxHp - 5 || (Mission.obj('bless') && !Mission.obj('bless').done), fn: () => { G.chariot.bless(); } });
     UI.hud(true); UI.bossBar(null);
     if (mode === 'story') this.startStory();
     else if (mode === 'training') this.startTraining();
@@ -170,7 +170,7 @@ const Mission = {
     g.position.copy(p); G.scene.add(g);
     const h = { mesh: g, pos: p, taken: false };
     this.herbs.push(h);
-    h.it = Interact.add({ pos: p, r: 2.2, label: '[E] Gather Sanjeevani herb', cond: () => !h.taken, fn: () => {
+    h.it = Interact.add({ pos: p, r: 3.6, label: '[E] Gather Sanjeevani herb', cond: () => !h.taken, fn: () => {
       h.taken = true; g.visible = false; const P = G.player; P.hp = Math.min(P.maxHp, P.hp + 45);
       Sfx.pickup(); FX.emit('heal', P.pos.clone().setY(P.pos.y + 1), 40, { spd: 1.5 }); UI.toast('+45 Health — Sanjeevani herb', 'green');
     } });
@@ -181,11 +181,11 @@ const Mission = {
     this.setStage(0, 'Battlefield Preparation', World.campPos.clone());
     this.walked = 0; this.sprintT = 0; this._last = G.player.pos.clone();
     const T = G.isTouch;
-    this.addObj('move', T ? 'Move with the left joystick' : 'Walk with W A S D', 1);
-    this.addObj('sprint', T ? 'Push the joystick fully forward to sprint' : 'Sprint with Shift', 1);
-    this.addObj('dodge', T ? 'Tap ROLL to dodge' : 'Dodge-roll with Q', 1);
-    this.addObj('jump', T ? 'Tap JUMP' : 'Jump with Space', 1);
-    Story.say('Krishna', 'First, move as a warrior moves. Walk, run, leap, and roll away from danger.');
+    this.addObj('move', T ? 'Steer the chariot with the left joystick' : 'Steer the chariot with W A S D', 1);
+    this.addObj('sprint', T ? 'Push the joystick fully forward to gallop' : 'Gallop with Shift', 1);
+    this.addObj('dodge', T ? 'Tap SWERVE to dodge' : 'Swerve with Q to dodge', 1);
+    this.addObj('jump', T ? 'Tap CHARGE for a burst of speed' : 'Charge with Space for a burst of speed', 1);
+    Story.say('Krishna', 'Stand firm on the chariot, Partha. I hold the reins: show me where to drive, and I will take you there. Gallop, charge, and swerve from danger.');
     this.dummies = World.dummySpots.map(p => new Dummy(p));
   },
   stage0b() {
@@ -201,8 +201,8 @@ const Mission = {
   },
   stage0d() {
     if (this.obj('bless')) return;
-    this.addObj('bless', G.isTouch ? "Go to Krishna's chariot and tap BLESSING" : "Approach Krishna's chariot and press E", 1);
-    Story.say('Krishna', G.isTouch ? 'Well struck. Come to my chariot, Partha. Whenever you are wounded, my blessing will restore you.' : 'Well struck. Come to my chariot, Partha. Whenever you are wounded, my blessing will restore you. Press E.');
+    this.addObj('bless', G.isTouch ? "Ask Krishna for his blessing: tap BLESSING" : "Ask Krishna for his blessing: press E", 1);
+    Story.say('Krishna', G.isTouch ? 'Well struck. Whenever you are wounded, ask for my blessing and it will restore you.' : 'Well struck. Whenever you are wounded, ask for my blessing and it will restore you. Press E.');
   },
 
   // ---------- Stage 2: enter the formation ----------
@@ -436,7 +436,7 @@ const Mission = {
   init() {
     G.on('kill', ({ unit, info }) => {
       const byP = info && (info.byPlayer || info.source === G.player);
-      const wname = info && info.type ? (ARROWS[info.type] ? ARROWS[info.type].name : 'Bana') : '';
+      const wname = info && info.type ? (info.type === 'chariot' ? 'Chariot charge' : ARROWS[info.type] ? ARROWS[info.type].name : 'Bana') : '';
       if (byP) {
         const S = G.stats; S.kills++;
         S.combo = S.comboT > 0 ? S.combo + 1 : 1; S.comboT = 4; S.maxCombo = Math.max(S.maxCombo, S.combo);
@@ -617,9 +617,9 @@ const Guide = {
       if (u.state === 'combat' && u.kind === 'shield' && d < 25) shieldE = u;
       if (u.kind === 'elite' && d < 30) elite = u;
     }
-    if (near >= 4 && this.can('surround', 30)) Story.say('Krishna', P.astra.vayu.unlocked ? 'They encircle you! Loose the Vayu Astra and scatter them!' : 'They encircle you! Roll free with Q, and do not let them close the ring!');
-    else if (P.hp < 30 && this.can('lowhp', 40)) Story.say('Krishna', 'You are wounded, Partha. Return to my chariot, or gather a sanjeevani herb.');
-    else if (archer && this.first('archer')) Story.say('Krishna', 'Archers! Keep moving. A still target is a dead target. Roll when you see their bows drawn.');
+    if (near >= 4 && this.can('surround', 30)) Story.say('Krishna', P.astra.vayu.unlocked ? 'They encircle the chariot! Loose the Vayu Astra and scatter them!' : 'They encircle us! Charge through them, Partha, my horses will trample them!');
+    else if (P.hp < 30 && this.can('lowhp', 40)) Story.say('Krishna', 'You are wounded, Partha. Ask for my blessing, or let us ride to a sanjeevani herb.');
+    else if (archer && this.first('archer')) Story.say('Krishna', 'Archers! I will keep the chariot moving. Swerve when you see their bows drawn.');
     else if (shieldE && this.first('shield')) Story.say('Krishna', 'Their shields turn ordinary arrows. Strike from the side or at the head, or let Vayu tear the shields away.');
     else if (elite && this.first('elite')) Story.say('Krishna', 'A Maharathi. He can see your arrow coming and dodge it. Fire when he is committed to an attack.');
     this.idle += dt;

@@ -224,6 +224,12 @@ class Warrior extends Unit {
     }
     if (faceTo) this.yaw = U.dampAngle(this.yaw, Math.atan2(faceTo.x - this.pos.x, faceTo.z - this.pos.z), 7, dt);
     if (!this.tower) World.collide(this.pos, 0.4 * this.scale);
+    // nobody stands inside Arjuna's chariot
+    const PL = G.player;
+    if (PL && PL.mounted && !this.tower) {
+      const dx = this.pos.x - PL.pos.x, dz = this.pos.z - PL.pos.z, dd = Math.hypot(dx, dz), mm = PL.bodyR + 0.4 * this.scale;
+      if (dd < mm && dd > 1e-3) { this.pos.x = PL.pos.x + dx / dd * mm; this.pos.z = PL.pos.z + dz / dd * mm; }
+    }
     this.place(dt);
     // footsteps
     if (speed > 2.5 && Math.random() < dt * 3 && this.pos.distanceToSquared(G.camera.position) < 400) Sfx.step(this.pos, true);
@@ -276,7 +282,7 @@ class Warrior extends Unit {
     }
     const d = this.pos.distanceTo(t.pos);
     const ang = Math.abs(U.angDiff(this.yaw, Math.atan2(t.pos.x - this.pos.x, t.pos.z - this.pos.z)));
-    if (d < this.cfg.reach + 0.6 && ang < 1.1) {
+    if (d < this.cfg.reach + (t.bodyR || 0) + 0.6 && ang < 1.1) {
       Combat.damage(t, this.cfg.dmg, { source: this, dir: _v1.subVectors(t.pos, this.pos).normalize().clone(), melee: true, knock: 2.5 });
     }
   }
@@ -343,7 +349,7 @@ class Warrior extends Unit {
     this.wantFace = t.pos;
     if (this.atk) return;
     // surround slots so they don't stack
-    const reach = this.cfg.reach;
+    const reach = this.cfg.reach + (t.bodyR || 0);
     if (d > reach * 0.9) {
       const ring = Math.min(d, reach * 0.85);
       const goal = _v3.set(t.pos.x + Math.sin(this.slot) * ring, 0, t.pos.z + Math.cos(this.slot) * ring);
@@ -364,7 +370,7 @@ class Warrior extends Unit {
       if (this.drawT > 1.1) {
         this.drawT = 0; this.cdT = this.cfg.cd * U.rand(0.8, 1.4);
         const from = this.pos.clone(); from.y += 1.5 * this.scale; from.x += Math.sin(this.yaw) * 0.5; from.z += Math.cos(this.yaw) * 0.5;
-        const aimP = t.pos.clone(); aimP.y += 1.1;
+        const aimP = t.pos.clone(); aimP.y += 1.1 + (t.deckH || 0);
         if (t.vel) aimP.addScaledVector(t.vel, d / 42 * 0.7);
         const spread = 1.3 + d * 0.05; aimP.x += U.rand(-spread, spread) * 0.6; aimP.z += U.rand(-spread, spread) * 0.6; aimP.y += U.rand(-0.4, 0.6);
         Weapons.enemyArrow(from, aimP, 42, this.cfg.dmg, this);
@@ -422,7 +428,7 @@ class Warrior extends Unit {
     }
     // follow / hold position
     if (this.followPlayer) {
-      const goal = Nav.followGoal(this, 4 + (this.kind === 'sahadeva' ? 2 : 0));
+      const goal = Nav.followGoal(this, 6 + (this.kind === 'sahadeva' ? 2 : 0));
       const d = U.dist2D(goal, this.pos);
       if (d > 1.2) { this.wantMove = _v2.subVectors(goal, this.pos); this.wantSpeed = Math.min(this.cfg.speed * 1.15, 1.5 + d); }
       if (this.pos.distanceTo(P.pos) > 60) Nav.teleportNear(this, 6);
@@ -590,13 +596,14 @@ class Boss extends Warrior {
       for (let i = 0; i < n; i++) setTimeout(() => {
         if (!this.alive) return;
         const from = this.pos.clone(); from.y += 2;
-        const aimP = P.pos.clone(); aimP.y += 1; aimP.x += (i - (n - 1) / 2) * 2.2;
+        const aimP = P.pos.clone(); aimP.y += 1 + (P.deckH || 0); aimP.x += (i - (n - 1) / 2) * 2.2;
         Weapons.enemyArrow(from, aimP, 38, 12, this, 'spear');
       }, 400 + i * 120);
       return;
     }
-    if (d > this.cfg.reach * 0.9) { this.wantMove = _v2.subVectors(P.pos, this.pos); this.wantSpeed = spd * (d > 15 ? 1.4 : 1); }
-    if (d < this.cfg.reach + 0.8 && this.cdT <= 0) { this.startAttack(); this.cdT *= enraged ? 0.6 : 1; }
+    const bR = this.cfg.reach + (P.bodyR || 0);
+    if (d > bR * 0.9) { this.wantMove = _v2.subVectors(P.pos, this.pos); this.wantSpeed = spd * (d > 15 ? 1.4 : 1); }
+    if (d < bR + 0.8 && this.cdT <= 0) { this.startAttack(); this.cdT *= enraged ? 0.6 : 1; }
   }
   strike() {
     if (this.atk && this.atk.volley) return;
@@ -606,7 +613,7 @@ class Boss extends Warrior {
     FX.shake(0.7); Sfx.fireBoom(p);
     const P = G.player;
     const dd = P.pos.distanceTo(p);
-    if (dd < 5.5) Combat.damage(P, this.cfg.dmg * (dd < 3 ? 1 : 0.6) * (this.phase >= 3 ? 1.25 : 1), { source: this, dir: _v1.subVectors(P.pos, this.pos).normalize().clone(), knock: 10, melee: true });
+    if (dd < 5.5 + (P.bodyR || 0)) Combat.damage(P, this.cfg.dmg * (dd < 3 ? 1 : 0.6) * (this.phase >= 3 ? 1.25 : 1), { source: this, dir: _v1.subVectors(P.pos, this.pos).normalize().clone(), knock: 10, melee: true });
     for (const u of G.units) if (u.team === 'pandava' && u.alive && u.pos.distanceTo(p) < 5) Combat.damage(u, 30, { source: this, knock: 10, dir: _v1.subVectors(u.pos, p).normalize().clone() });
   }
   takeDamage(amt, info) {

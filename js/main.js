@@ -154,7 +154,7 @@ const Main = {
     this.onTick = (dt) => { for (const k of [...timers]) { k.t -= dt; if (k.t <= 0) { timers.splice(timers.indexOf(k), 1); k.fn(); } } };
     const freeze = (ms) => T(ms, () => { G.freeze = true; document.title = 'READY'; });
     const go = (mode) => { this.startMode(mode); Cine.skip(); Story.clear(); };
-    const face = (t, pitch = 0.02) => { P.camYaw = Math.atan2(t.x - P.pos.x, t.z - P.pos.z); P.yaw = P.camYaw; P.camPitch = pitch; };
+    const face = (t, pitch = 0.02) => { P.camYaw = Math.atan2(t.x - P.pos.x, t.z - P.pos.z); P.yaw = P.chYaw = P.bodyYaw = P.camYaw; P.camPitch = pitch; };
     const near = (n = 1) => G.units.filter(u => u.team === 'kaurava' && u.alive && !u.isStructure).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos)).slice(0, n);
     const squad = (center, kinds) => kinds.map((k, i) => { const a = i / kinds.length * TAU; const w = new Warrior(k, 'kaurava', U.v3(center.x + Math.sin(a) * 2.2, 0, center.z + Math.cos(a) * 2.2), { yaw: 0 }); w.alert = 1; w.enterCombat(P); w.cdT = 5; return w; });
     const draw = (weapon, t) => { P.selectWeapon(weapon); I.aim = true; face(t, 0.0); I.fire = true; I.firePressed = true; };
@@ -169,7 +169,7 @@ const Main = {
         G.chariot.mode = 'hold'; G.chariot.hold = U.v3(-5, 0, 129); G.chariot.place(G.chariot.hold, PI + 0.9);
         const al = G.namedAllies; al.Bhima.pos.set(-1, 0, 131); al.Nakula.pos.set(6.5, 0, 133); al.Sahadeva.pos.set(8, 0, 136); al.Yudhishthira.pos.set(1.5, 0, 127);
         al.Nakula.followPlayer = al.Sahadeva.followPlayer = false; al.Nakula.anchor = al.Nakula.pos.clone(); al.Sahadeva.anchor = al.Sahadeva.pos.clone(); al.Bhima.anchor = al.Bhima.pos.clone(); al.Yudhishthira.anchor = al.Yudhishthira.pos.clone();
-        T(400, () => say('Krishna', 'First, move as a warrior moves. Walk, run, leap, and roll away from danger.'));
+        T(400, () => say('Krishna', 'Stand firm on the chariot, Partha. I hold the reins: show me where to drive, and I will take you there.'));
         return freeze(1800);
       }
       if (shot === 'aim') {

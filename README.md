@@ -2,7 +2,7 @@
 *The warrior's destiny lies beyond the battlefield.*
 
 An early playable 3D prototype: a third-person action archery game set at Kurukshetra.
-You play **Arjuna** with the Gandiva. **Krishna** is your charioteer and guide, and the other Pandavas fight beside you.
+You play **Arjuna**, fighting with the Gandiva from his war chariot while **Krishna drives it** as your charioteer and guide. The other Pandavas fight beside you.
 You break through the Kaurava **Chakravyuha** ring by ring to reach **Jayadratha** at its heart before sunset.
 
 **Look & feel:** a cinematic, stylized 3D world. It has a lush valley with wind-swept grass and wildflowers, groves of trees, sandstone cliffs, and a waterfall that feeds a sacred lotus lake. You'll see golden sun shafts, floating motes, HDR bloom and filmic colour grading. The characters are sculpted, with rim lighting, saffron dhotis, angavastram sashes, crowns and jewellery.
@@ -12,10 +12,10 @@ You break through the Kaurava **Chakravyuha** ring by ring to reach **Jayadratha
 Open **https://manojp-bhat.github.io/mahabharata-chakravyuh/** in Chrome (Android) or Safari (iPhone), then turn the phone sideways.
 - **Install it like an app:** in Chrome, tap ⋮ → **Add to Home screen**; in Safari, tap Share → **Add to Home Screen**. It then opens full-screen in landscape with its own icon.
 - **Touch controls:**
-  - **Move:** the left joystick appears wherever your thumb lands. Push it fully forward to auto-sprint.
+  - **Steer the chariot:** the left joystick appears wherever your thumb lands, and Krishna drives where you point it. Push it fully forward to gallop.
   - **Look:** swipe the right side of the screen. This also works while you hold a fire button.
   - **Shoot:** hold the big bow button to draw and release to loose. A second bow button on the left lets you shoot while steering.
-  - **Other actions:** SCOPE, JUMP, ROLL and CROUCH buttons. A golden USE button appears next to Krishna's chariot, herbs and the training drum.
+  - **Other actions:** SCOPE, CHARGE (a burst of speed that tramples enemies), SWERVE (dodge) and CROUCH (behind the rail). A golden button appears for Krishna's blessing, herbs and the training drum.
   - **Weapons:** the weapon row is at the bottom. Tap ☰ for the mission panel and ❚❚ to pause.
 - Phones get tuned graphics automatically, and the phone vibrates on hits and kills.
 
@@ -37,7 +37,7 @@ Click inside the game window to capture the mouse. **Esc** pauses.
 | Battle Royale | Multiplayer architecture placeholder (coming soon). |
 
 ## Story stages
-1. **Battlefield Preparation**: movement, sprint, roll and jump; shoot target dummies; spar with two warriors; receive Krishna's blessing at the chariot.
+1. **Battlefield Preparation**: steer, gallop, swerve and charge the chariot; shoot target dummies from the deck; spar with two warriors; receive Krishna's blessing.
 2. **Enter the Formation**: Krishna grants the **Agni Astra**. Breach the outer gate and silence the two war drums that summon reinforcements. Bhima holds the western flank.
 3. **The Defensive Ring**: Krishna grants **Varuna** and **Vayu**. Bring down the watchtower archers, scatter the shield wall, and quench the burning barricade.
 4. **The Inner Formation**: Krishna grants the **Sudarshana Chakra**. Defeat the three Kaurava Maharathis, who dodge aimed arrows.
@@ -49,16 +49,16 @@ The **sun timer** (30:00) is Arjuna's vow: if the sun sets before Jayadratha fal
 ## Controls
 | PC | Action | Mobile |
 |---|---|---|
-| W A S D | Move | Left joystick |
+| W A S D | Steer the chariot (Krishna drives) | Left joystick |
 | Mouse | Camera | Swipe right side |
 | Right mouse | Aim (over-the-shoulder zoom) | ◎ button |
 | Left mouse (hold, then release) | Draw the bow and loose (a full draw flies furthest) | ➶ button |
-| Shift | Sprint (uses stamina) | » button |
-| Space | Jump | ⤒ |
-| C | Crouch (stealth: enemies see you at about half the distance) | ▾ |
-| Q | Dodge roll (brief invulnerability) | ⟲ |
+| Shift | Gallop (uses stamina) | » button, or push the joystick fully forward |
+| Space | Charge: a burst of speed; the horses trample enemies | CHARGE |
+| C | Crouch behind the rail (stealth) | CROUCH |
+| Q | Swerve (dodge with brief invulnerability) | SWERVE |
 | 1–5 / mouse wheel | Normal arrow, Agni, Varuna, Vayu, Sudarshana Chakra | Tap the weapon slots |
-| E | Interact (Krishna's blessing, Sanjeevani herbs, training drum) | E |
+| E | Krishna's blessing, Sanjeevani herbs, training drum | golden button |
 | Tab | Mission and ally task panel | ☰ |
 | Esc | Pause | ❚❚ |
 
@@ -76,7 +76,7 @@ Their AI patrols in formation, raises a suspicion meter before spotting you, rai
 lets only two attack you at once, and retreats when badly wounded.
 
 ## Allies
-- **Krishna**: drives the chariot, which follows you through the gates. He gives guidance, warnings and blessings (full heal and astra refill every 45 s).
+- **Krishna**: drives Arjuna's war chariot wherever you steer it. He gives guidance, warnings and blessings (full heal and astra refill every 45 s).
 - **Bhima**: smashes the western flank of the outer ring.
 - **Nakula & Sahadeva**: guard your flanks.
 - **Yudhishthira**: holds the Pandava camp.

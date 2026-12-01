@@ -19,6 +19,8 @@ class Player extends Unit {
   reset(pos, yaw = PI) {
     this.pos.copy(pos); this.pos.y = World.heightAt(pos.x, pos.z);
     this.vel.set(0, 0, 0); this.yaw = yaw; this.camYaw = yaw; this.camPitch = -0.08;
+    this.mounted = true; this.deckH = 1.2; this.bodyR = 1.55; this.chYaw = yaw; this.bodyYaw = yaw; this.speed = 0;
+    this.chargeT = 0; this.swerveT = 0; this.swerveV = this.swerveV || new THREE.Vector3(); this.lookIdle = 0;
     this.alive = true; this.hp = this.maxHp = 100; this.stamina = 100; this.stamDelay = 0;
     this.onGround = true; this.crouch = false; this.aiming = false; this.drawing = false; this.draw = 0; this.aimAmt = 0;
     this.rollT = 0; this.rollDir = new THREE.Vector3(); this.iframes = 0; this.shotCd = 0; this.castT = 0;
@@ -31,7 +33,8 @@ class Player extends Unit {
     };
     this.trail = [this.pos.clone()]; this.trailBase = 0;
     this.locked = false; this.victory = false;
-    this.rig.root.position.copy(this.pos);
+    this.placeRig();
+    if (G.chariot) G.chariot.update(0);
   }
   unlock(id, silent) {
     const a = this.astra[id]; if (!a || a.unlocked) return;
@@ -44,8 +47,8 @@ class Player extends Unit {
     return out.set(Math.sin(this.camYaw) * Math.cos(this.camPitch), Math.sin(this.camPitch), Math.cos(this.camYaw) * Math.cos(this.camPitch));
   }
   hitSpheres() {
-    const low = this.crouch ? 0.72 : 1, p = this.pos;
-    this._hs = this._hs || [{ c: new THREE.Vector3(), r: 0.42 }, { c: new THREE.Vector3(), r: 0.2, head: true }];
+    const low = this.crouch ? 0.72 : 1, p = this.rig.root.position;
+    this._hs = this._hs || [{ c: new THREE.Vector3(), r: 0.45 }, { c: new THREE.Vector3(), r: 0.2, head: true }];
     this._hs[0].c.set(p.x, p.y + 1.0 * low, p.z); this._hs[1].c.set(p.x, p.y + 1.62 * low, p.z);
     return this._hs;
   }
@@ -74,7 +77,7 @@ class Player extends Unit {
     G.stats.dmgTaken += amt;
     Sfx.hurt(); FX.shake(info.melee ? 0.3 : 0.18); G.buzz(info.melee ? 45 : 25);
     UI.hurt(amt, info.source ? info.source.pos : null);
-    if (info.knock && info.dir) { this.vel.x += info.dir.x * info.knock; this.vel.z += info.dir.z * info.knock; }
+    if (info.knock && info.dir) this.speed *= 0.7;
     if (info.knock > 6) { this.drawing = false; this.draw = 0; }
     G.emit('playerHurt', amt);
     if (this.hp <= 0) { this.hp = 0; this.die(); }
@@ -121,6 +124,7 @@ class Player extends Unit {
     if (!this.alive) {
       this.deadT += dt;
       Chars.animate(this.rig, { dead: true, deadT: this.deadT }, dt);
+      this.speed = U.damp(this.speed || 0, 0, 2, dt); this.placeRig();
       return;
     }
     const ctl = !this.locked && G.state === 'playing';
@@ -140,62 +144,77 @@ class Player extends Unit {
       if (a.charges < def.max) { a.t += dt; if (a.t >= def.regen) { a.t = 0; a.charges++; } } else a.t = 0;
     }
     if (this.lastHurt > 6 && this.hp < this.maxHp) this.hp = Math.min(this.maxHp, this.hp + 4 * dt);
-    // movement input
+    // ---------- chariot driving (Krishna holds the reins) ----------
     const fx = Math.sin(this.camYaw), fz = Math.cos(this.camYaw);
     let mx = ctl ? I.moveX : 0, my = ctl ? I.moveY : 0;
     const wish = _v2.set(fx * my - fz * mx, 0, fz * my + fx * mx);
     const wl = Math.min(1, wish.length()); if (wl > 0.01) wish.normalize();
     if (ctl && I.crouchPressed) { this.crouch = !this.crouch; Sfx.step(this.pos); }
     this.aiming = ctl && (I.aim || this.drawing);
-    let sprint = ctl && I.sprint && wl > 0.3 && !this.aiming && this.stamina > 1 && this.onGround && my > -0.2;
-    if (sprint) { this.crouch = false; this.stamina -= 16 * dt; this.stamDelay = 0.8; G.emit('sprinting', dt); }
-    let speed = this.crouch ? 2.3 : this.aiming ? 2.5 : sprint ? 7.8 : 4.6;
-    // dodge roll
-    if (ctl && I.dodgePressed && this.rollT <= 0 && this.stamina >= 18 && this.onGround) {
-      this.rollT = 0.55; this.iframes = 0.42; this.stamina -= 18; this.stamDelay = 0.8;
-      this.rollDir.copy(wl > 0.1 ? wish : _v3.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)));
-      this.drawing = false; this.draw = 0; this.crouch = false;
-      Sfx.roll(); FX.emit('dust', this.pos, 10, { spd: 2 }); G.emit('dodged');
+    const gallop = ctl && I.sprint && wl > 0.3 && this.stamina > 1;
+    if (gallop) { this.stamina -= 12 * dt; this.stamDelay = 0.8; G.emit('sprinting', dt); }
+    // CHARGE (space / charge button): a burst from the horses
+    if (ctl && I.jumpPressed && this.chargeT <= 0 && this.stamina > 20) {
+      this.chargeT = 1.3; this.stamina -= 20; this.stamDelay = 1;
+      Sfx.drum(this.pos, true); Sfx.shout(this.pos, 1.1); FX.emit('dust', this.pos, 24, { spd: 4, scale: 1.6 }); FX.shake(0.25); G.emit('jumped');
     }
-    if (this.rollT > 0) {
-      this.rollT -= dt;
-      const k = this.rollT / 0.55;
-      this.vel.x = this.rollDir.x * 10.5 * (0.4 + k); this.vel.z = this.rollDir.z * 10.5 * (0.4 + k);
-      this.yaw = Math.atan2(this.rollDir.x, this.rollDir.z);
-    } else {
-      this.vel.x = U.damp(this.vel.x, wish.x * speed * wl, this.onGround ? 12 : 3, dt);
-      this.vel.z = U.damp(this.vel.z, wish.z * speed * wl, this.onGround ? 12 : 3, dt);
+    this.chargeT = Math.max(0, this.chargeT - dt);
+    // SWERVE (Q / swerve button): Krishna jerks the chariot aside — brief invulnerability
+    if (ctl && I.dodgePressed && this.swerveT <= 0 && this.stamina >= 18) {
+      this.swerveT = 0.55; this.iframes = 0.5; this.stamina -= 18; this.stamDelay = 0.8;
+      const side = mx !== 0 ? Math.sign(mx) : (Math.random() < 0.5 ? -1 : 1);
+      const rx = -Math.cos(this.chYaw), rz = Math.sin(this.chYaw); // chariot's right
+      this.swerveV.set(rx * side * 11, 0, rz * side * 11);
+      Sfx.roll(); FX.emit('dust', this.pos, 20, { spd: 3, scale: 1.4 }); G.emit('dodged');
     }
-    if (this.stamDelay <= 0) this.stamina = Math.min(100, this.stamina + 24 * dt);
+    let top = this.crouch ? 6 : this.aiming ? 7 : gallop ? 13.5 : 9.5;
+    if (this.chargeT > 0) top *= 1.55;
+    let target = wl > 0.08 ? top * wl : 0;
+    if (wl > 0.08) {
+      const want = Math.atan2(wish.x, wish.z), diff = U.angDiff(this.chYaw, want);
+      const turnRate = 1.7 + 1.1 * U.clamp(1 - Math.abs(this.speed) / 14, 0, 1);
+      this.chYaw += U.clamp(diff, -turnRate * dt, turnRate * dt);
+      target *= 0.35 + 0.65 * Math.max(0, Math.cos(diff)); // slow while turning hard
+    }
+    this.speed = U.damp(this.speed, target, target > this.speed ? 1.6 : 2.6, dt);
+    this.vel.set(Math.sin(this.chYaw) * this.speed, 0, Math.cos(this.chYaw) * this.speed);
+    if (this.swerveT > 0) { this.swerveT -= dt; this.vel.addScaledVector(this.swerveV, this.swerveT / 0.55); }
+    if (this.stamDelay <= 0) this.stamina = Math.min(100, this.stamina + 22 * dt);
     this.stamina = Math.max(0, this.stamina);
-    // jump & gravity
-    if (ctl && I.jumpPressed && this.onGround && this.rollT <= 0 && this.stamina > 6) {
-      this.vel.y = 7; this.onGround = false; this.stamina -= 6; this.crouch = false; Sfx.jump(); G.emit('jumped');
-    }
-    this.vel.y -= 21 * dt;
+    const before = _v3.copy(this.pos);
     this.pos.addScaledVector(this.vel, dt);
-    World.collide(this.pos, 0.4);
-    // push out of allies / enemies / chariot
-    for (const u of G.units) {
-      if (!u.alive || u.isStructure) continue;
-      const dx = this.pos.x - u.pos.x, dz = this.pos.z - u.pos.z, d = Math.hypot(dx, dz), m = 0.4 + 0.4 * u.scale;
-      if (d < m && d > 1e-3) { this.pos.x = u.pos.x + dx / d * m; this.pos.z = u.pos.z + dz / d * m; }
+    World.collide(this.pos, this.bodyR);
+    const moved = U.dist2D(before, this.pos);
+    if (Math.abs(this.speed) > 2 && moved < Math.abs(this.speed) * dt * 0.35) this.speed *= 0.85; // scraping a wall
+    this.pos.y = World.heightAt(this.pos.x, this.pos.z);
+    this.onGround = true;
+    this.yaw = this.chYaw;
+    // trample: the horses and wheels knock Kauravas aside
+    if (Math.abs(this.speed) > 5.5) {
+      const nx = this.pos.x + Math.sin(this.chYaw) * 2.2, nz = this.pos.z + Math.cos(this.chYaw) * 2.2;
+      for (const u of G.units) {
+        if (!u.alive || u.team !== 'kaurava' || u.isStructure || u.isBoss) continue;
+        if ((u.pos.x - nx) ** 2 + (u.pos.z - nz) ** 2 > 2.4 * 2.4 || G.time - (u._ramAt || -9) < 1) continue;
+        u._ramAt = G.time;
+        const dir = new THREE.Vector3(u.pos.x - this.pos.x, 0, u.pos.z - this.pos.z).normalize();
+        Combat.damage(u, 14 + Math.abs(this.speed) * 1.4, { byPlayer: true, source: this, dir, knock: 9, lift: 4, stagger: 0.8, type: 'chariot', pos: u.pos.clone().setY(u.pos.y + 1.2) });
+        Sfx.hitFlesh(u.pos); FX.emit('dust', u.pos, 12, { spd: 3 }); FX.shake(0.12);
+      }
     }
-    if (G.chariot) G.chariot.pushOut(this.pos, 0.4);
-    const gy = World.heightAt(this.pos.x, this.pos.z);
-    if (this.pos.y <= gy) { if (!this.onGround && this.vel.y < -8) { FX.emit('dust', this.pos, 8, { spd: 2 }); Sfx.step(this.pos, true); } this.pos.y = gy; this.vel.y = 0; this.onGround = true; }
-    else if (this.pos.y > gy + 0.25) this.onGround = false;
-    // facing
-    const hs = Math.hypot(this.vel.x, this.vel.z);
-    if (this.aiming || this.castT > 0) this.yaw = U.dampAngle(this.yaw, this.camYaw, 18, dt);
-    else if (hs > 0.5 && this.rollT <= 0) this.yaw = U.dampAngle(this.yaw, Math.atan2(this.vel.x, this.vel.z), 10, dt);
+    // Arjuna's stance on the deck: faces the camera while aiming, the road otherwise
+    const hs = Math.abs(this.speed);
+    if (this.aiming || this.castT > 0) this.bodyYaw = U.dampAngle(this.bodyYaw, this.camYaw, 18, dt);
+    else this.bodyYaw = U.dampAngle(this.bodyYaw, this.chYaw, 6, dt);
+    // camera gently swings behind the chariot while cruising
+    this.lookIdle = (I.lookX || I.lookY) ? 0 : (this.lookIdle || 0) + dt;
+    if (!this.aiming && hs > 3 && this.lookIdle > 1.2) this.camYaw = U.dampAngle(this.camYaw, this.chYaw, 0.9, dt);
     // breadcrumbs for followers
     const last = this.trail[this.trail.length - 1];
     if (U.dist2D(last, this.pos) > 1.5) { this.trail.push(this.pos.clone()); if (this.trail.length > 400) { this.trail.shift(); this.trailBase++; } }
-    // footsteps
-    if (this.onGround && hs > 1 && this.rollT <= 0) {
+    // hoofbeats & wheel rumble
+    if (hs > 1) {
       this._stepAcc = (this._stepAcc || 0) + hs * dt;
-      if (this._stepAcc > (sprint ? 1.6 : 1.2)) { this._stepAcc = 0; Sfx.step(null, sprint); if (sprint) FX.emit('dust', this.pos, 2, { spd: 0.6, scale: 0.6 }); }
+      if (this._stepAcc > 2.2) { this._stepAcc = 0; Sfx.step(null, true); Sfx.step(null, hs > 9); if (hs > 8) FX.emit('dust', this.pos, 3, { spd: 1, scale: 1 }); }
     }
     // ---------- bow / weapons ----------
     if (ctl) {
@@ -222,10 +241,12 @@ class Player extends Unit {
     if (ctl && I.interactPressed) G.emit('interact');
     // animate
     Chars.animate(this.rig, {
-      speed: this.rollT > 0 ? 0 : hs, crouch: this.crouch, aim: this.aimAmt, draw: this.drawing ? this.draw : 0, nocked: this.drawing || this.aiming,
-      pitch: this.camPitch, air: !this.onGround && this.rollT <= 0, roll: this.rollT > 0 ? 1 - this.rollT / 0.55 : 0, cast: this.castT > 0 ? Math.min(1, this.castT * 3) : 0,
+      speed: 0, crouch: this.crouch, aim: this.aimAmt, draw: this.drawing ? this.draw : 0, nocked: this.drawing || this.aiming,
+      pitch: this.camPitch, cast: this.castT > 0 ? Math.min(1, this.castT * 3) : 0,
       hit: this.hitT, victory: this.victory
     }, dt);
+    // the chariot sways and bounces under Arjuna's feet
+    this.rig.J.body.rotation.z = Math.sin(G.time * 7) * 0.025 * Math.min(1, hs / 8);
     // Gandiva glow follows the selected astra
     const bow = this.rig.W.bow;
     if (bow) {
@@ -238,8 +259,13 @@ class Player extends Unit {
         FX.emit(this.weapon === 'agni' ? 'fire' : this.weapon === 'varuna' ? 'mist' : 'wind', hp, 1, { spd: 0.4, scale: 0.5 });
       }
     }
-    this.rig.root.position.copy(this.pos);
-    this.rig.root.rotation.y = this.yaw;
+    this.placeRig();
+  }
+  // Arjuna stands on the chariot deck, behind Krishna
+  placeRig() {
+    const c = Math.cos(this.chYaw), s = Math.sin(this.chYaw), off = -0.45;
+    this.rig.root.position.set(this.pos.x + s * off, this.pos.y + this.deckH + Math.abs(Math.sin(G.time * 11)) * 0.03 * Math.min(1, Math.abs(this.speed || 0) / 8), this.pos.z + c * off);
+    this.rig.root.rotation.y = this.bodyYaw;
   }
   release() {
     const id = this.weapon, power = G.isTouch ? Math.max(this.draw, 0.7) : this.draw;
@@ -271,13 +297,13 @@ const CamRig = {
     const cam = G.camera, P = G.player;
     if (G.state === 'cinematic' || G.state === 'menu') return;
     const aim = P.aimAmt;
-    const pivot = _v1.set(P.pos.x, P.pos.y + (P.crouch ? 1.2 : 1.62) - (P.rollT > 0 ? 0.4 : 0), P.pos.z);
+    const rp = P.rig.root.position; const pivot = _v1.set(rp.x, rp.y + (P.crouch ? 1.45 : 2.0), rp.z);
     const yaw = P.camYaw, pitch = P.camPitch;
     const f = _v2.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
     const right = _v3.set(-Math.cos(yaw), 0, Math.sin(yaw));
-    const sprinting = Math.hypot(P.vel.x, P.vel.z) > 6;
-    let want = U.lerp(sprinting ? 4.3 : 3.7, 2.3, aim) + (P.alive ? 0 : 3);
-    const shoulder = U.lerp(0.55, 0.85, aim);
+    const sprinting = Math.abs(P.speed || 0) > 10;
+    let want = U.lerp(sprinting ? 6.6 : 5.8, 2.4, aim) + (P.alive ? 0 : 3);
+    const shoulder = U.lerp(0.95, 0.9, aim);
     // camera collision: march back from pivot
     const base = pivot.clone().addScaledVector(right, shoulder);
     let maxD = want;

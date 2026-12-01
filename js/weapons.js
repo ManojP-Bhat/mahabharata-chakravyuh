@@ -113,7 +113,7 @@ class Projectile {
 class Chakra {
   constructor(owner) {
     this.owner = owner; this.alive = true; this.state = 'rise'; this.t = 0; this.life = 10;
-    this.pos = owner.pos.clone().add(U.v3(0, 2.7, 0));
+    this.pos = owner.rig.root.position.clone().add(U.v3(0, 2.7, 0));
     this.vel = new THREE.Vector3(); this.hit = new Set(); this.targets = []; this.spinSnd = 0;
     this.mesh = Weapons.chakraMesh();
     this.mesh.position.copy(this.pos); this.mesh.scale.setScalar(0.01);
@@ -144,7 +144,7 @@ class Chakra {
     this.spinSnd -= dt; if (this.spinSnd <= 0) { this.spinSnd = 0.22; Sfx.chakraSpin(this.pos); }
     const P = G.player;
     if (this.state === 'rise') {
-      this.pos.copy(P.pos).add(U.v3(Math.sin(P.yaw) * 0.3, 2.7, Math.cos(P.yaw) * 0.3));
+      this.pos.copy(P.rig.root.position).add(U.v3(Math.sin(P.bodyYaw) * 0.3, 2.7, Math.cos(P.bodyYaw) * 0.3));
       this.mesh.scale.setScalar(Math.min(1, this.t / 0.45));
       if (this.t > 0.55) { this.state = 'seek'; this.pickTargets(); this.t = 0; G.slowmo(0.35, 0.35); FX.ring(P.pos, 0xffc040, 7, 0.6); }
     } else if (this.state === 'seek') {
@@ -171,7 +171,7 @@ class Chakra {
       for (const e of G.entities) if (e.isStructure && e.alive && e.team === 'kaurava' && !this.hit.has(e) && e.pos.distanceTo(this.pos) < 2) { this.hit.add(e); e.takeDamage(200, { pos: this.pos }); }
       if (this.life < 5) this.state = 'return';
     } else {
-      const goal = _v1.copy(P.pos).setY(P.pos.y + 1.4);
+      const goal = _v1.copy(P.rig.root.position).setY(P.rig.root.position.y + 1.4);
       const desired = _v2.subVectors(goal, this.pos).normalize().multiplyScalar(42);
       this.vel.lerp(desired, 1 - Math.exp(-10 * dt));
       this.pos.addScaledVector(this.vel, dt);
