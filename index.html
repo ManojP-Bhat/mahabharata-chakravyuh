@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>MAHABHARATA: THE CHAKRAVYUH</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- ================= HUD ================= -->
+<div id="hud" class="hidden">
+  <div id="vignette"></div>
+  <div id="flash"></div>
+  <div id="dmgdir"></div>
+  <div id="popups"></div>
+
+  <div id="hudTL" class="panel orn">
+    <div id="portrait"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#2a0a08" stroke="#d4a63c" stroke-width="2"/><path d="M20 12 Q44 32 20 52" fill="none" stroke="#f0c860" stroke-width="3"/><line x1="20" y1="12" x2="20" y2="52" stroke="#fff2c0" stroke-width="1"/><line x1="14" y1="32" x2="52" y2="32" stroke="#f0c860" stroke-width="2"/><path d="M52 32 l-6 -4 v8z" fill="#f0c860"/></svg></div>
+    <div class="bars">
+      <div class="nm">ARJUNA <span>· Dhananjaya</span></div>
+      <div class="bar hp"><i id="hpFill"></i><b id="hpTxt">100</b></div>
+      <div class="bar st"><i id="stFill"></i></div>
+    </div>
+  </div>
+
+  <div id="compassWrap">
+    <div id="compass"><div id="compassStrip"></div><div id="compassMark">◆</div><div id="compassNeedle"></div></div>
+    <div id="stageLine"><span id="stageName">Battlefield Preparation</span><span id="sunTimer"><svg viewBox="0 0 20 20" width="14" height="14"><circle cx="10" cy="10" r="5" fill="#ffb030"/><g stroke="#ffb030" stroke-width="1.6"><line x1="10" y1="1" x2="10" y2="3.5"/><line x1="10" y1="16.5" x2="10" y2="19"/><line x1="1" y1="10" x2="3.5" y2="10"/><line x1="16.5" y1="10" x2="19" y2="10"/></g></svg> <b id="sunTxt">30:00</b></span></div>
+  </div>
+
+  <div id="bossbar" class="hidden"><div class="bn">JAYADRATHA <span>· King of Sindhu</span></div><div class="bb"><i id="bossFill"></i></div><div id="bossState"></div></div>
+
+  <div id="hudTR">
+    <div id="mapWrap" class="orn"><canvas id="minimap" width="200" height="200"></canvas><div id="mapN">N</div></div>
+    <div id="scoreBox"><span>SCORE <b id="scoreTxt">0</b></span><span>⚔ <b id="killTxt">0</b></span></div>
+    <div id="killfeed"></div>
+  </div>
+
+  <div id="objectives" class="panel orn"><div class="oh">MISSION 1 · THE CHAKRAVYUHA</div><div id="objList"></div><div class="tabhint">TAB · full mission</div></div>
+
+  <div id="crosshair"><svg viewBox="0 0 100 100"><circle id="chRing" cx="50" cy="50" r="22" fill="none" stroke="rgba(255,240,200,0.35)" stroke-width="2"/><circle id="chDraw" cx="50" cy="50" r="22" fill="none" stroke="#ffd060" stroke-width="3" stroke-dasharray="138.2" stroke-dashoffset="138.2" transform="rotate(-90 50 50)"/><g id="chLines" stroke="#fff6dc" stroke-width="2"><line x1="50" y1="30" x2="50" y2="40"/><line x1="50" y1="60" x2="50" y2="70"/><line x1="30" y1="50" x2="40" y2="50"/><line x1="60" y1="50" x2="70" y2="50"/></g><circle id="chDot" cx="50" cy="50" r="2" fill="#fff"/></svg>
+    <div id="hitmark"><svg viewBox="0 0 100 100"><g stroke="#fff" stroke-width="4"><line x1="32" y1="32" x2="42" y2="42"/><line x1="68" y1="32" x2="58" y2="42"/><line x1="32" y1="68" x2="42" y2="58"/><line x1="68" y1="68" x2="58" y2="58"/></g></svg></div>
+  </div>
+  <div id="aware"><svg viewBox="0 0 40 24"><path d="M2 12 Q20 -4 38 12 Q20 28 2 12z" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="20" cy="12" r="5" fill="currentColor"/></svg><span id="awareTxt">HIDDEN</span></div>
+
+  <div id="combo" class="hidden"></div>
+  <div id="prompt" class="hidden"></div>
+  <div id="subtitle" class="hidden"><div id="subWho"></div><div id="subTxt"></div></div>
+  <div id="toasts"></div>
+
+  <div id="weapons"></div>
+  <div id="banner" class="hidden"><div class="b1"></div><div class="b2"></div></div>
+  <div id="unlock" class="hidden"><div class="u0">DIVINE WEAPON GRANTED</div><div class="u1"></div><div class="u2"></div></div>
+  <button id="pauseBtn" class="touchOnly">❚❚</button>
+</div>
+
+<!-- ================= TOUCH CONTROLS ================= -->
+<div id="touch" class="hidden">
+  <div id="stick"><div id="knob"></div></div>
+  <div id="tbtns">
+    <button id="tShoot" class="tb big">➶</button>
+    <button id="tAim" class="tb">◎</button>
+    <button id="tJump" class="tb">⤒</button>
+    <button id="tDodge" class="tb">⟲</button>
+    <button id="tSprint" class="tb">»</button>
+    <button id="tCrouch" class="tb">▾</button>
+    <button id="tUse" class="tb">E</button>
+    <button id="tObj" class="tb sm">☰</button>
+  </div>
+</div>
+
+<!-- ================= SCREENS ================= -->
+<div id="loading" class="screen">
+  <div class="title">MAHABHARATA</div><div class="sub">THE CHAKRAVYUH</div>
+  <div class="loadbar"><i id="loadFill"></i></div><div id="loadTxt">Forging the Gandiva…</div>
+</div>
+
+<div id="letterbox" class="hidden"><div class="lb top"></div><div class="lb bot"></div><div id="skip">Press <b>SPACE</b> to skip</div></div>
+
+<div id="menu" class="screen hidden">
+  <div class="mandala"></div>
+  <div class="menuInner">
+    <div class="title">MAHABHARATA</div>
+    <div class="sub">THE CHAKRAVYUH</div>
+    <div class="tag">The warrior's destiny lies beyond the battlefield.</div>
+    <div class="btns">
+      <button data-act="story" class="mbtn prime">⚔ Story Campaign <small>Mission 1 · The Chakravyuha</small></button>
+      <button data-act="training" class="mbtn">◎ Training Arena <small>All astras unlocked</small></button>
+      <button data-act="survival" class="mbtn">☸ Chakravyuha Survival <small>Endless waves at the core</small></button>
+      <button data-act="boss" class="mbtn">♛ Boss Battle <small>Face Jayadratha</small></button>
+      <button class="mbtn dis" disabled>⚑ Battle Royale (Multiplayer) <small>Coming soon</small></button>
+      <div class="row"><button data-act="controls" class="mbtn half">Controls</button><button data-act="settings" class="mbtn half">Settings</button></div>
+    </div>
+    <div id="best"></div>
+  </div>
+  <div class="credit">Early playable prototype · All visuals & sounds generated procedurally</div>
+</div>
+
+<div id="controls" class="screen hidden overlay">
+  <div class="card orn">
+    <h2>Controls</h2>
+    <div class="cols">
+      <div><h3>PC</h3><table>
+        <tr><td>W A S D</td><td>Move</td></tr><tr><td>Mouse</td><td>Camera</td></tr>
+        <tr><td>Right mouse</td><td>Aim</td></tr><tr><td>Left mouse (hold)</td><td>Draw · release to shoot</td></tr>
+        <tr><td>Shift</td><td>Sprint</td></tr><tr><td>Space</td><td>Jump</td></tr><tr><td>C</td><td>Crouch (stealth)</td></tr>
+        <tr><td>Q</td><td>Dodge roll</td></tr><tr><td>1 – 5 / wheel</td><td>Arrow / astra select</td></tr>
+        <tr><td>E</td><td>Interact</td></tr><tr><td>Tab</td><td>Mission objectives</td></tr><tr><td>Esc</td><td>Pause</td></tr></table></div>
+      <div><h3>Mobile</h3><table>
+        <tr><td>Left joystick</td><td>Move</td></tr><tr><td>Swipe right side</td><td>Camera</td></tr>
+        <tr><td>➶ (hold)</td><td>Draw · release to shoot</td></tr><tr><td>◎</td><td>Aim toggle</td></tr>
+        <tr><td>⟲ / ⤒</td><td>Dodge / Jump</td></tr><tr><td>Weapon wheel</td><td>Tap an astra</td></tr></table>
+        <h3>Divine Weapons</h3><table>
+        <tr><td style="color:#ffd8a0">1 Bana</td><td>Normal arrow</td></tr>
+        <tr><td style="color:#ff8a40">2 Agni Astra</td><td>Fire burst, burning ground</td></tr>
+        <tr><td style="color:#6cc8ff">3 Varuna Astra</td><td>Water wave, slows, quenches fire</td></tr>
+        <tr><td style="color:#d8f6ff">4 Vayu Astra</td><td>Shockwave, scatters shields</td></tr>
+        <tr><td style="color:#ffd060">5 Sudarshana Chakra</td><td>Seeking divine discus, returns</td></tr></table></div>
+    </div>
+    <button class="mbtn back">Back</button>
+  </div>
+</div>
+
+<div id="settings" class="screen hidden overlay">
+  <div class="card orn">
+    <h2>Settings</h2>
+    <label>Mouse / touch sensitivity <input type="range" id="sSens" min="0.3" max="2.5" step="0.05"></label>
+    <label>Master volume <input type="range" id="sVol" min="0" max="1" step="0.05"></label>
+    <label>Music & drums <input type="range" id="sMus" min="0" max="1" step="0.05"></label>
+    <label class="chk"><input type="checkbox" id="sAssist"> Targeting assistance</label>
+    <label class="chk"><input type="checkbox" id="sVoice"> Spoken dialogue (text-to-speech)</label>
+    <label class="chk"><input type="checkbox" id="sInvert"> Invert camera Y</label>
+    <label>Graphics quality <select id="sQual"><option value="high">High (shadows)</option><option value="low">Low (performance)</option></select></label>
+    <p class="note">Graphics quality applies on next launch.</p>
+    <button class="mbtn back">Back</button>
+  </div>
+</div>
+
+<div id="pause" class="screen hidden overlay">
+  <div class="card orn small">
+    <h2>Paused</h2>
+    <button data-act="resume" class="mbtn prime">Resume</button>
+    <button data-act="objectives" class="mbtn">Mission Objectives</button>
+    <button data-act="restart" class="mbtn">Restart Mission</button>
+    <button data-act="controls" class="mbtn">Controls</button>
+    <button data-act="settings" class="mbtn">Settings</button>
+    <button data-act="quit" class="mbtn">Quit to Main Menu</button>
+  </div>
+</div>
+
+<div id="objPanel" class="screen hidden overlay">
+  <div class="card orn wide">
+    <h2 id="opTitle">Mission 1 · The Chakravyuha</h2>
+    <div class="cols"><div><h3>Stages</h3><div id="opStages"></div></div><div><h3>Current Objectives</h3><div id="opObjs"></div><h3>Pandava Allies</h3><div id="opAllies"></div></div></div>
+    <button class="mbtn back">Close (Tab)</button>
+  </div>
+</div>
+
+<div id="defeat" class="screen hidden overlay red">
+  <div class="card orn small">
+    <h2 id="defTitle">Arjuna has fallen</h2>
+    <p class="quote">"You have the right to perform your duty, but never to the fruits of action." (Bhagavad Gita 2.47)</p>
+    <button data-act="respawn" class="mbtn prime">Rise Again (checkpoint)</button>
+    <button data-act="restart" class="mbtn">Restart Mission</button>
+    <button data-act="quit" class="mbtn">Quit to Main Menu</button>
+  </div>
+</div>
+
+<div id="results" class="screen hidden overlay">
+  <div class="card orn wide">
+    <div id="resHead"></div>
+    <div id="resStars"></div>
+    <div id="resGrid"></div>
+    <div id="resRewards"></div>
+    <div class="row"><button data-act="restart" class="mbtn prime half">Play Again</button><button data-act="quit" class="mbtn half">Main Menu</button></div>
+  </div>
+</div>
+
+<script src="js/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/post.js"></script>
+<script src="js/valley.js"></script>
+<script src="js/world.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/units.js"></script>
+<script src="js/weapons.js"></script>
+<script src="js/player.js"></script>
+<script src="js/chariot.js"></script>
+<script src="js/missions.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/input.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
