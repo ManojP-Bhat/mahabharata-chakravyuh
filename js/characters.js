@@ -377,7 +377,7 @@ const Chars = {
     if (bow) {
       const d = p.draw || 0, ud = bow.userData, pos = ud.string.attributes.position;
       pos.setZ(1, ud.curveZ + d * 0.62 * (aim > 0.5 ? 1 : 0)); pos.needsUpdate = true;
-      ud.arrow.visible = aim > 0.5 && p.nocked;
+      ud.arrow.visible = (aim > 0.5 && p.nocked) || !!p.showAstra;
       ud.arrow.rotation.y = PI; ud.arrow.position.z = ud.curveZ + d * 0.62;
     }
   },

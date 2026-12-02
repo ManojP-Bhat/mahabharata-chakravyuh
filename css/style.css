@@ -13,7 +13,7 @@ button { font-family: inherit; }
 .orn::before { top: -4px; left: -4px; border-right: none; border-bottom: none; }
 .orn::after { bottom: -4px; right: -4px; border-left: none; border-top: none; }
 
-#hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 7; }
 #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, rgba(120, 0, 0, 0.75) 100%); opacity: 0; transition: opacity .3s; }
 #flash { position: absolute; inset: 0; opacity: 0; transition: opacity .35s; }
 
@@ -323,3 +323,13 @@ body.rot .mandala { width: 520px; height: 520px; margin-top: -260px; left: -200p
 body.rot #loading .title { font-size: 34px; } body.rot .loadbar { width: 260px; margin-top: 20px; }
 body.rot #stick { left: 30px; bottom: 34px; }
 body.rot #tShootL { left: 22px; }
+
+/* astra switching on phones */
+body.touch #tSwitch { right: calc(var(--sr) + 140px); bottom: calc(var(--sb) + 214px); left: auto; top: auto; width: 60px; height: 60px; border-color: #ffd070; }
+body.touch #weapons { transform: translateX(-50%) scale(.8) !important; }
+body.touch .wslot { touch-action: none; }
+
+#astraBadge { position: absolute; left: 50%; top: 50%; transform: translate(46px, -18px); display: flex; align-items: center; gap: 4px; font-size: 11px; letter-spacing: 1px; text-shadow: 0 0 6px #000, 0 1px 2px #000; pointer-events: none; }
+#astraBadge svg { width: 30px; height: 30px; filter: drop-shadow(0 0 6px currentColor); animation: badgePulse 1.4s infinite; }
+@keyframes badgePulse { 50% { transform: scale(1.12); } }
+body.touch #astraBadge { transform: translate(36px, -16px) scale(.85); }

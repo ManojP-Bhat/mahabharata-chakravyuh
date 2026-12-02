@@ -21,6 +21,7 @@ const Input = {
       if (e.code === 'KeyC' || e.code === 'ControlLeft') s.crouchPressed = true;
       if (e.code === 'KeyE' || e.code === 'KeyF') s.interactPressed = true;
       const d = /^Digit([1-5])$/.exec(e.code); if (d) s.weaponPressed = +d[1];
+      if (e.code === 'KeyR' || e.code === 'KeyX') s.wheel = 1;
     });
     addEventListener('keyup', e => {
       this.keys[e.code] = false;
@@ -125,6 +126,7 @@ const Input = {
     btn('tDodge', () => { s.dodgePressed = true; buzz(10); });
     btn('tCrouch', b => { s.crouchPressed = true; setTimeout(() => b.classList.toggle('on', G.player && G.player.crouch), 30); });
     btn('tSprint', b => { this.touchSprint = !this.touchSprint; b.classList.toggle('on', this.touchSprint); });
+    btn('tSwitch', () => { if (G.player && G.state === 'playing') G.player.cycleWeapon(1); });
     btn('tUse', () => { s.interactPressed = true; buzz(10); });
     btn('tObj', () => UI.objPanel($('objPanel').classList.contains('hidden')));
     // keyboard on a tablet still works

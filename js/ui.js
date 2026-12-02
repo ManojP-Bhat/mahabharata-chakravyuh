@@ -177,6 +177,8 @@ const UI = {
     $('chDraw').setAttribute('stroke-dashoffset', circ * (1 - (P.drawing ? P.draw : 0)));
     const wc = P.weapon === 'normal' ? '#ffd060' : '#' + ARROWS[P.weapon].color.toString(16).padStart(6, '0');
     $('chDraw').setAttribute('stroke', wc);
+    // selected astra badge beside the crosshair
+    if (P.weapon !== this._badgeW) { this._badgeW = P.weapon; const b = $('astraBadge'); b.innerHTML = P.weapon === 'normal' ? '' : ICONS[P.weapon] + '<span>' + ARROWS[P.weapon].name + '</span>'; b.style.display = P.weapon === 'normal' ? 'none' : ''; b.style.color = '#' + ARROWS[P.weapon].color.toString(16).padStart(6, '0'); }
     // awareness indicator
     let aw = 0;
     for (const u of G.units) if (u.alive && u.team === 'kaurava' && !u.isStructure && u.pos.distanceTo(P.pos) < 50) aw = Math.max(aw, u.state === 'combat' ? 1 : u.alert || 0);

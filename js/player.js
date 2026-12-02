@@ -12,7 +12,7 @@ class Player extends Unit {
     G.scene.add(this.rig.root);
     // the nocked arrow carries its element at the tip (fire / water / wind)
     const nock = this.rig.W.bow.userData.arrow; this.nockTips = {};
-    for (const id of ['agni', 'varuna', 'vayu']) { const t = Weapons.tipFX(id); t.visible = false; nock.add(t); this.nockTips[id] = t; }
+    for (const id of ['agni', 'varuna', 'vayu']) { const t = Weapons.tipFX(id); t.visible = false; t.scale.setScalar(1.25); t.children.forEach(c => { if (c.isSprite) c.material.opacity = 0.45; }); nock.add(t); this.nockTips[id] = t; }
     // Sudarshana Chakra hovers, spinning, beside Arjuna whenever it is selected
     this.chakraPrev = Weapons.chakraMesh(); this.chakraPrev.scale.setScalar(0.3); this.chakraPrev.position.set(-0.36, 0.62, 0.1);
     this.chakraPrev.visible = false; this.rig.J.chest.add(this.chakraPrev);
@@ -62,7 +62,13 @@ class Player extends Unit {
     if (id === this.weapon) return;
     if (id !== 'normal' && !this.astra[id].unlocked) { UI.toast(`${ARROWS[id].name} has not yet been granted by Krishna`); return; }
     this.weapon = id; this.drawing = false; this.draw = 0;
-    Sfx.ui(); UI.refreshWeapons();
+    Sfx.ui(); UI.refreshWeapons(); G.buzz(10);
+    UI.toast('➶ ' + ARROWS[id].name + (id === 'normal' ? '' : ' · ' + ARROWS[id].label), 'gold');
+    const sw = document.getElementById('tSwitch'); if (sw) { sw.style.color = '#' + (id === 'normal' ? 0xffe6a8 : ARROWS[id].color).toString(16).padStart(6, '0'); sw.querySelector('i').textContent = ARROWS[id].name.split(' ')[0].toUpperCase(); }
+  }
+  cycleWeapon(dir = 1) {
+    const i = ARROW_ORDER.indexOf(this.weapon);
+    for (let n = 1; n <= 5; n++) { const id = ARROW_ORDER[(i + dir * n + 50) % 5]; if (id === 'normal' || this.astra[id].unlocked) { this.selectWeapon(id); return; } }
   }
   canFire(id) {
     if (id === 'normal') return true;
@@ -225,7 +231,7 @@ class Player extends Unit {
     // ---------- bow / weapons ----------
     if (ctl) {
       for (let k = 1; k <= 5; k++) if (I.weaponPressed === k) this.selectWeapon(ARROW_ORDER[k - 1]);
-      if (I.wheel) { const i = ARROW_ORDER.indexOf(this.weapon); let j = i; for (let n = 0; n < 5; n++) { j = (j + (I.wheel > 0 ? 1 : 4)) % 5; const id = ARROW_ORDER[j]; if (id === 'normal' || this.astra[id].unlocked) break; } this.selectWeapon(ARROW_ORDER[j]); }
+      if (I.wheel) this.cycleWeapon(I.wheel > 0 ? 1 : -1);
     }
     this.updateAim();
     if (ctl && this.rollT <= 0) {
@@ -247,7 +253,7 @@ class Player extends Unit {
     if (ctl && I.interactPressed) G.emit('interact');
     // animate
     Chars.animate(this.rig, {
-      speed: 0, crouch: this.crouch, aim: this.aimAmt, draw: this.drawing ? this.draw : 0, nocked: this.drawing || this.aiming, pranam: this.pranam,
+      speed: 0, crouch: this.crouch, aim: this.aimAmt, draw: this.drawing ? this.draw : 0, nocked: this.drawing || this.aiming, pranam: this.pranam, showAstra: this.nockTips && !!this.nockTips[this.weapon],
       pitch: this.camPitch, cast: this.castT > 0 ? Math.min(1, this.castT * 3) : 0,
       hit: this.hitT, victory: this.victory
     }, dt);
@@ -266,8 +272,8 @@ class Player extends Unit {
         Weapons.animTip(el, G.time);
         if (bow.userData.arrow.visible && Math.random() < 0.8) {
           const tip = bow.userData.arrow.localToWorld(_v3.set(0, 0, 0.98));
-          if (this.weapon === 'agni') { FX.emit('fire', tip, 2, { spd: 0.35, up: 1.2, scale: 0.55 }); if (Math.random() < 0.3) FX.emit('ember', tip, 1, { spd: 0.8, up: 1.5 }); }
-          else if (this.weapon === 'varuna') FX.emit(Math.random() < 0.5 ? 'mist' : 'water', tip, 1, { spd: 0.3, scale: 0.45, grav: 2 });
+          if (this.weapon === 'agni') { FX.emit('fire', tip, 3, { spd: 0.25, up: 2.2, scale: 0.42, spread: 0.06 }); if (Math.random() < 0.5) FX.emit('ember', tip, 1, { spd: 0.6, up: 2 }); }
+          else if (this.weapon === 'varuna') { FX.emit('water', tip, 2, { spd: 0.4, scale: 0.5, grav: 3, spread: 0.05 }); FX.emit('mist', tip, 1, { spd: 0.2, scale: 0.35 }); }
           else FX.emit('wind', tip, 2, { spd: 1.2, scale: 0.4 });
         }
       }

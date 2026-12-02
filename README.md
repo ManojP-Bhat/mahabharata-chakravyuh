@@ -57,7 +57,7 @@ The **sun timer** (30:00) is Arjuna's vow: if the sun sets before Jayadratha fal
 | Space | Charge: a burst of speed; the horses trample enemies | CHARGE |
 | C | Crouch behind the rail (stealth) | CROUCH |
 | Q | Swerve (dodge with brief invulnerability) | SWERVE |
-| 1–5 / mouse wheel | Normal arrow, Agni, Varuna, Vayu, Sudarshana Chakra | Tap the weapon slots |
+| 1–5 / mouse wheel / R | Choose or cycle: Normal arrow, Agni, Varuna, Vayu, Sudarshana Chakra | ASTRA button, or tap a slot in the bottom row |
 | E | Krishna's blessing, Sanjeevani herbs, training drum | golden button |
 | Tab | Mission and ally task panel | ☰ |
 | Esc | Pause | ❚❚ |
