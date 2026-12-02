@@ -9,13 +9,14 @@ const Main = {
     const hi = G.settings.quality !== 'low';
     const R = G.renderer = new THREE.WebGLRenderer({ canvas, antialias: hi, powerPreference: 'high-performance', preserveDrawingBuffer: /shot=/.test(location.search) });
     R.setPixelRatio(Math.min(devicePixelRatio, G.mobile ? (hi ? 1.35 : 1) : (hi ? 1.5 : 1)));
-    R.setSize(innerWidth, innerHeight);
+    G.updateRot();
+    R.setSize(G.viewW(), G.viewH());
     R.outputEncoding = THREE.sRGBEncoding;
     R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
     R.shadowMap.enabled = hi; R.shadowMap.type = THREE.PCFSoftShadowMap;
     Post.init(R);
     G.scene = new THREE.Scene();
-    G.camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1500);
+    G.camera = new THREE.PerspectiveCamera(60, G.viewW() / G.viewH(), 0.1, 1500);
     G.resetStats();
     const step = async (pct, txt, fn) => { $('loadFill').style.width = pct + '%'; $('loadTxt').textContent = txt; await new Promise(r => setTimeout(r, 30)); fn(); };
     await step(10, 'Kindling the sacred fires…', () => FX.init(G.scene));
@@ -24,7 +25,10 @@ const Main = {
     await step(80, 'Yoking the white horses of Krishna…', () => { G.chariot = new KrishnaChariot(); });
     await step(90, 'Arraying the Chakravyuha…', () => { UI.init(); Input.init(canvas); Mission.init(); Voice.init(); });
     await step(100, 'The conch sounds.', () => { });
-    addEventListener('resize', () => { G.camera.aspect = innerWidth / innerHeight; G.camera.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight); });
+    const onResize = this.onResize = () => { this._lw = innerWidth; this._lh = innerHeight; G.updateRot(); G.camera.aspect = G.viewW() / G.viewH(); G.camera.updateProjectionMatrix(); R.setSize(G.viewW(), G.viewH()); Post.resize(); };
+    addEventListener('resize', onResize);
+    addEventListener('orientationchange', () => { onResize(); setTimeout(onResize, 300); setTimeout(onResize, 800); });
+    if (window.visualViewport) visualViewport.addEventListener('resize', onResize);
     // menu scene: Arjuna & Krishna's chariot before the vyuha
     G.player.reset(U.v3(1.5, 0, 112), PI);
     G.chariot.place(U.v3(-4, 0, 116), PI - 0.3);
@@ -54,7 +58,7 @@ const Main = {
     if (G.state === 'paused') this.resume();
   },
   goFullscreen() {
-    if (!G.isTouch || this.shotMode) return;
+    if (!G.isTouch || this.shotMode || document.fullscreenElement || document.webkitFullscreenElement) return;
     const el = document.documentElement;
     try {
       const p = (el.requestFullscreen || el.webkitRequestFullscreen || (() => null)).call(el, { navigationUI: 'hide' });
@@ -98,6 +102,7 @@ const Main = {
     this.tick(now);
   },
   tick(now) {
+    if (this.onResize && (innerWidth !== this._lw || innerHeight !== this._lh)) this.onResize();
     const rdt = U.clamp((now - this.last) / 1000, 0, this.shotMode ? 0.12 : 0.05); this.last = Math.max(this.last, now);
     if (G.slowmoT > 0) { G.slowmoT -= rdt; if (G.slowmoT <= 0) G.timeScale = 1; }
     const dt = rdt * G.timeScale; G.dt = dt;

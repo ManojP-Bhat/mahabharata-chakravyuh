@@ -304,3 +304,22 @@ body.touch #subtitle { max-width: 46vw; }
 body.touch #tObj { left: calc(var(--sl) + 258px) !important; top: calc(var(--st) + 12px) !important; }
 body.touch #tUse { right: calc(var(--sr) + 222px); bottom: calc(var(--sb) + 96px); }
 body.touch.boss #subtitle { top: calc(var(--st) + 86px); }
+
+/* =====================================================================
+   AUTO-LANDSCAPE: phone held upright -> game is drawn rotated 90deg and
+   fills the whole screen horizontally
+   ===================================================================== */
+body.rot { position: fixed; top: 0; left: 0; transform-origin: top left; transform: rotate(90deg) translateY(-100%); overflow: hidden; }
+body.touch.rot #rotate { display: none !important; }
+body.rot #tbtns, body.rot #stick { zoom: 1 !important; }
+body.rot .lb { height: 38px; }
+body.rot .title { font-size: 30px; letter-spacing: 7px; } body.rot .sub { font-size: 13px; letter-spacing: 8px; } body.rot .tag { font-size: 12px; margin: 4px 0 10px; }
+body.rot .btns { width: 300px; gap: 5px; } body.rot .mbtn { padding: 5px 12px; font-size: 14px; } body.rot .mbtn small { font-size: 10px; }
+body.rot #menu { padding-left: 5%; } body.rot #best { margin-top: 6px; font-size: 11px; } body.rot .credit { font-size: 10px; bottom: 6px; }
+body.rot .card { padding: 12px 18px; max-height: 94%; } body.rot .card h2 { font-size: 20px; margin-bottom: 8px; padding-bottom: 6px; } body.rot .card h3 { font-size: 11px; margin: 6px 0 4px; }
+body.rot .card table { font-size: 12px; } body.rot .card td { padding: 2px 4px; } body.rot .card label { margin: 6px 0; font-size: 13px; } body.rot .card .mbtn { margin-bottom: 5px; }
+body.rot #resHead .t { font-size: 24px; } body.rot #resStars { font-size: 26px; margin: 4px 0; } body.rot #resGrid { gap: 6px; margin: 8px 0; } body.rot #resGrid div { padding: 5px; } body.rot #resGrid b { font-size: 17px; }
+body.rot .mandala { width: 520px; height: 520px; margin-top: -260px; left: -200px; }
+body.rot #loading .title { font-size: 34px; } body.rot .loadbar { width: 260px; margin-top: 20px; }
+body.rot #stick { left: 30px; bottom: 34px; }
+body.rot #tShootL { left: 22px; }

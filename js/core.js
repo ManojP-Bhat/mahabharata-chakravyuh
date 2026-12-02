@@ -106,6 +106,19 @@ const G = {
 try { Object.assign(G.settings, JSON.parse(localStorage.getItem('chakravyuh_settings') || '{}')); } catch (e) { }
 // phones & small tablets get a tuned renderer (resolution, shadows, foliage density)
 G.mobile = G.isTouch && Math.min(screen.width, screen.height) <= 900;
+// Auto-landscape: on a phone held upright the whole game is drawn rotated 90deg so it
+// always fills the screen horizontally (no need to turn the phone).
+G.rot = false;
+G.viewW = () => G.rot ? innerHeight : innerWidth;
+G.viewH = () => G.rot ? innerWidth : innerHeight;
+G.toGame = (x, y) => G.rot ? { x: y, y: innerWidth - x } : { x, y };
+G.updateRot = () => {
+  const r = G.isTouch && innerHeight > innerWidth * 1.05 && !/norot=1/.test(location.search);
+  G.rot = r;
+  const b = document.body; b.classList.toggle('rot', r);
+  b.style.width = r ? innerHeight + 'px' : ''; b.style.height = r ? innerWidth + 'px' : '';
+  return r;
+};
 G.buzz = ms => { try { if (G.isTouch && navigator.vibrate) navigator.vibrate(ms); } catch (e) { } };
 G.saveSettings = () => { try { localStorage.setItem('chakravyuh_settings', JSON.stringify(G.settings)); } catch (e) { } };
 

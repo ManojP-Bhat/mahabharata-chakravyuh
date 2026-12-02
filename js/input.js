@@ -69,6 +69,7 @@ const Input = {
 
   initTouch() {
     document.body.classList.add('touch');
+    document.addEventListener('pointerdown', () => { if (typeof Main !== 'undefined') Main.goFullscreen(); }, { once: true, capture: true });
     const s = this.s, stick = $('stick'), knob = $('knob'), zone = $('stickZone'), lookZ = $('lookZone');
     const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) { } };
     this.buzz = buzz;
@@ -77,7 +78,7 @@ const Input = {
     const place = (x, y) => { stick.style.left = (x - 70) + 'px'; stick.style.top = (y - 70) + 'px'; stick.style.bottom = 'auto'; };
     const move = e => {
       if (e.pointerId !== sid) return;
-      let dx = e.clientX - cx, dy = e.clientY - cy; const d = Math.hypot(dx, dy);
+      const gp = G.toGame(e.clientX, e.clientY); let dx = gp.x - cx, dy = gp.y - cy; const d = Math.hypot(dx, dy);
       if (d > R) { dx = dx / d * R; dy = dy / d * R; }
       knob.style.transform = `translate(${dx}px,${dy}px)`;
       s.moveX = dx / R; s.moveY = -dy / R;
@@ -86,7 +87,7 @@ const Input = {
     };
     zone.addEventListener('pointerdown', e => {
       Sfx.init(); if (sid !== null) return;
-      sid = e.pointerId; cx = e.clientX; cy = e.clientY; place(cx, cy); stick.classList.add('on');
+      sid = e.pointerId; const gp = G.toGame(e.clientX, e.clientY); cx = gp.x; cy = gp.y; place(cx, cy); stick.classList.add('on');
       try { zone.setPointerCapture(sid); } catch (_) { } move(e);
     });
     zone.addEventListener('pointermove', move);
@@ -97,9 +98,9 @@ const Input = {
     zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
     // ---- swipe to look (right side, and while holding a fire button) ----
     const looks = new Map();
-    const k = () => 2.0 * Math.max(0.8, 900 / Math.max(innerWidth, 500));
-    const lookMove = e => { const l = looks.get(e.pointerId); if (!l) return; s.lookX += (e.clientX - l.x) * k(); s.lookY += (e.clientY - l.y) * k(); l.x = e.clientX; l.y = e.clientY; };
-    lookZ.addEventListener('pointerdown', e => { Sfx.init(); looks.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { lookZ.setPointerCapture(e.pointerId); } catch (_) { } });
+    const k = () => 2.0 * Math.max(0.8, 900 / Math.max(G.viewW(), 500));
+    const lookMove = e => { const l = looks.get(e.pointerId); if (!l) return; const gp = G.toGame(e.clientX, e.clientY); s.lookX += (gp.x - l.x) * k(); s.lookY += (gp.y - l.y) * k(); l.x = gp.x; l.y = gp.y; };
+    lookZ.addEventListener('pointerdown', e => { Sfx.init(); looks.set(e.pointerId, G.toGame(e.clientX, e.clientY)); try { lookZ.setPointerCapture(e.pointerId); } catch (_) { } });
     addEventListener('pointermove', lookMove);
     const lend = e => looks.delete(e.pointerId);
     addEventListener('pointerup', lend); addEventListener('pointercancel', lend);
@@ -108,7 +109,7 @@ const Input = {
       const b = $(id); if (!b) return;
       b.addEventListener('pointerdown', e => {
         e.preventDefault(); e.stopPropagation(); Sfx.init(); down(b); b.classList.add('press');
-        if (drag) looks.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (drag) looks.set(e.pointerId, G.toGame(e.clientX, e.clientY));
         try { b.setPointerCapture(e.pointerId); } catch (_) { }
       });
       const u = () => { b.classList.remove('press'); if (up) up(b); };

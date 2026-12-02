@@ -196,7 +196,7 @@ const FX = {
 
   update(dt) {
     this.add.update(dt); this.norm.update(dt);
-    const h = window.innerHeight * G.renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(G.camera.fov) / 2));
+    const h = G.viewH() * G.renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(G.camera.fov) / 2));
     this.add.mat.uniforms.scale.value = this.norm.mat.uniforms.scale.value = h;
     for (const l of this.lights) {
       const u = l.userData;

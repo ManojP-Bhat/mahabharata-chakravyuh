@@ -155,7 +155,7 @@ const UI = {
       const v = _v1.copy(p.pos); v.y += p.t * 1.2; v.project(cam);
       if (v.z > 1) { p.el.style.display = 'none'; continue; }
       p.el.style.display = '';
-      p.el.style.left = ((v.x + 1) / 2 * innerWidth + p.ox) + 'px'; p.el.style.top = ((1 - v.y) / 2 * innerHeight) + 'px';
+      p.el.style.left = ((v.x + 1) / 2 * G.viewW() + p.ox) + 'px'; p.el.style.top = ((1 - v.y) / 2 * G.viewH()) + 'px';
       p.el.style.opacity = 1 - Math.max(0, p.t - 0.6) / 0.5;
     }
     if (G.state !== 'playing' && G.state !== 'cinematic') { this.beacon.visible = false; return; }

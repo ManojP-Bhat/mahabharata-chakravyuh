@@ -59,7 +59,7 @@ const Post = {
   },
   resize() {
     if (!this.enabled) return;
-    const pr = this.R.getPixelRatio(), w = Math.floor(innerWidth * pr), h = Math.floor(innerHeight * pr);
+    const pr = this.R.getPixelRatio(), w = Math.floor(G.viewW() * pr), h = Math.floor(G.viewH() * pr);
     this.rt.setSize(w, h);
     this.h1.setSize(w >> 1, h >> 1); this.h2.setSize(w >> 1, h >> 1);
     this.q1.setSize(w >> 2, h >> 2); this.q2.setSize(w >> 2, h >> 2);
