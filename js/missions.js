@@ -9,7 +9,8 @@
 const Story = {
   queue: [], cur: null, t: 0,
   say(who, text, dur) {
-    this.queue.push({ who, text, dur: dur || Math.max(2.8, text.length * 0.062) });
+    // recorded voices start buffering as soon as the line is queued
+    this.queue.push({ who, text, dur: dur || Math.max(2.8, text.length * 0.062), audio: G.settings.voice ? Voice.prepare(who, text) : null });
   },
   clear() { this.queue.length = 0; this.cur = null; UI.subtitle(null); Voice.stop(); },
   update(dt) {
@@ -17,7 +18,12 @@ const Story = {
     if (!this.cur && this.queue.length) {
       this.cur = this.queue.shift(); this.t = this.cur.dur;
       UI.subtitle(this.cur.who, this.cur.text);
-      Voice.speak(this.cur.text, this.cur.who);
+      const line = this.cur, au = Voice.speak(line.text, line.who, line.audio);
+      if (au) {
+        // keep the subtitle up until the voice has finished speaking
+        const fit = () => { if (this.cur === line && isFinite(au.duration)) { this.t = Math.max(this.t, au.duration - au.currentTime + 0.45); line.dur = Math.max(line.dur, au.duration + 0.45); } };
+        if (au.readyState >= 1) fit(); else au.addEventListener('loadedmetadata', fit, { once: true });
+      }
       if (this.cur.who === 'Krishna' && G.chariot) G.chariot.talk(this.cur.dur);
       if (G.namedAllies && G.namedAllies[this.cur.who]) G.namedAllies[this.cur.who].talkT = this.cur.dur;
     }

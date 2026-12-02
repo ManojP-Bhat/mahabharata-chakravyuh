@@ -111,6 +111,9 @@ js/main.js          boot + main loop
 ## Settings
 Sensitivity, master and music volume, targeting assistance, spoken dialogue (uses your system's text-to-speech voices), invert Y, and graphics quality (Low turns off shadows and halves the particle count).
 
+## Voices
+All story dialogue is fully voiced with natural, human-sounding neural voices (Microsoft Azure neural TTS), one voice per character. Krishna is a calm Indian-English male voice, Arjuna an Indian male voice and the Narrator an Indian-English female storyteller. Jayadratha, Bhima and Yudhishthira each have their own voice. The recordings are in `voice/`. Turn them off under **Settings → Voiced dialogue**.
+
 ## Credits
-All 3D models, textures, music and sound effects are generated procedurally in code; no third-party art is used.
+All 3D models, textures, music and sound effects are generated procedurally in code; no third-party art is used. Dialogue voices were generated with Microsoft neural text-to-speech.
 3D rendering uses [Three.js](https://threejs.org) (MIT licence, see `js/three.LICENSE.txt`).

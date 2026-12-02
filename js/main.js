@@ -80,13 +80,13 @@ const Main = {
   pause() {
     if (G.state !== 'playing') return;
     G.state = 'paused'; UI.show('pause'); Input.unlock();
-    if ('speechSynthesis' in window) speechSynthesis.pause();
+    Voice.pause();
   },
   resume() {
     this.overlayStack.forEach(id => $(id).classList.add('hidden')); this.overlayStack = [];
     UI.hideScreens(); UI.objPanel(false);
     G.state = 'playing'; Input.lock();
-    if ('speechSynthesis' in window) speechSynthesis.resume();
+    Voice.resume();
   },
   quit() {
     Story.clear(); Mission.clearWorld(); UI.hideScreens(); UI.hud(false); UI.bossBar(null); UI.letterbox(false);

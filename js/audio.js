@@ -206,30 +206,59 @@ const Sfx = {
   }
 };
 
-/* ---------- Dialogue voice (browser speech synthesis) ---------- */
+/* ---------- Dialogue voice ----------
+   Every scripted line is pre-recorded with human-sounding neural voices
+   (voice/*.mp3, one distinct voice per character). Lines that are built at
+   runtime fall back to the device's most natural voice. */
 const Voice = {
-  voices: [],
+  voices: [], cur: null,
   init() {
     if (!('speechSynthesis' in window)) return;
     const load = () => { this.voices = speechSynthesis.getVoices(); };
     load(); speechSynthesis.onvoiceschanged = load;
   },
-  pickVoice(male) {
-    const v = this.voices;
-    return v.find(x => /en-IN/i.test(x.lang) && (male ? /male|ravi|prabhat|hemant/i.test(x.name) : true))
-      || v.find(x => /en-IN/i.test(x.lang)) || v.find(x => /en-GB/i.test(x.lang) && /male|george|ryan/i.test(x.name))
-      || v.find(x => /^en/i.test(x.lang));
+  key(who, text) {
+    let h = 0x811c9dc5; const s = who + '|' + text;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(16).padStart(8, '0');
   },
-  speak(text, who) {
-    if (!G.settings.voice || !('speechSynthesis' in window)) return;
+  has(who, text) { return typeof VOICE_LINES !== 'undefined' && !!VOICE_LINES[this.key(who, text)]; },
+  // create (and start buffering) the audio for a line before it is spoken
+  prepare(who, text) {
+    if (!this.has(who, text)) return null;
+    const a = new Audio('voice/' + this.key(who, text) + '.mp3');
+    a.preload = 'auto';
+    return a;
+  },
+  pickVoice() {
+    const v = this.voices, nat = x => /natural|neural|online|premium|enhanced/i.test(x.name);
+    return v.find(x => /en-IN/i.test(x.lang) && nat(x)) || v.find(x => /^en/i.test(x.lang) && nat(x))
+      || v.find(x => /en-IN/i.test(x.lang)) || v.find(x => /Google UK English Male|Google US English/i.test(x.name)) || v.find(x => /^en/i.test(x.lang));
+  },
+  // returns the HTMLAudioElement when a recording is used (so callers can sync to its length)
+  speak(text, who, audio) {
+    if (!G.settings.voice) return null;
+    this.stop();
+    const a = audio || this.prepare(who, text);
+    if (a) {
+      a.volume = U.clamp(G.settings.volume, 0, 1);
+      const p = a.play(); if (p && p.catch) p.catch(() => { });
+      this.cur = a;
+      return a;
+    }
+    if (!('speechSynthesis' in window)) return null;
     try {
       const u = new SpeechSynthesisUtterance(text);
-      const v = this.pickVoice(true); if (v) u.voice = v;
-      u.rate = who === 'Krishna' ? 0.92 : who === 'Narrator' ? 0.88 : 1.0;
-      u.pitch = who === 'Krishna' ? 0.85 : who === 'Jayadratha' ? 0.6 : who === 'Bhima' ? 0.55 : 1.0;
-      u.volume = G.settings.volume;
+      const v = this.pickVoice(); if (v) u.voice = v;
+      u.rate = who === 'Narrator' ? 0.92 : 0.97; u.pitch = 1; u.volume = G.settings.volume;
       speechSynthesis.speak(u);
     } catch (e) { }
+    return null;
   },
-  stop() { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+  pause() { if (this.cur) this.cur.pause(); if ('speechSynthesis' in window) speechSynthesis.pause(); },
+  resume() { if (this.cur && this.cur.currentTime > 0 && !this.cur.ended) { const p = this.cur.play(); if (p && p.catch) p.catch(() => { }); } if ('speechSynthesis' in window) speechSynthesis.resume(); },
+  stop() {
+    if (this.cur) { try { this.cur.pause(); } catch (e) { } this.cur = null; }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+  }
 };
