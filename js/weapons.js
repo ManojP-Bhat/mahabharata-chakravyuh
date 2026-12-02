@@ -21,6 +21,7 @@ class Projectile {
     if (o.def && o.def.id !== 'normal') {
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: FX.softTex, color: o.def.color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
       s.scale.set(1.2, 1.2, 1); s.position.z = 0.85; this.mesh.add(s);
+      this.tip = Weapons.tipFX(o.def.id); this.mesh.add(this.tip); this.mesh.scale.setScalar(1.6);
     }
     this.mesh.position.copy(this.pos);
     G.scene.add(this.mesh);
@@ -34,11 +35,13 @@ class Projectile {
     this.pos.addScaledVector(this.vel, dt);
     this.mesh.position.copy(this.pos);
     this.mesh.lookAt(_v1.copy(this.pos).add(this.vel));
+    if (this.tip) Weapons.animTip(this.tip, G.time);
+    const tp = this._tp || (this._tp = new THREE.Vector3()); tp.copy(this.vel).normalize().multiplyScalar(1.45).add(this.pos);
     // trails
     const id = this.def ? this.def.id : 'enemy';
-    if (id === 'agni') { FX.emit('fire', this.pos, 3, { spd: 0.4, scale: 0.6 }); FX.emit('ember', this.pos, 1, { spd: 1 }); }
-    else if (id === 'varuna') { FX.emit('mist', this.pos, 2, { spd: 0.3, scale: 0.5 }); FX.emit('water', this.pos, 1, { spd: 0.5, scale: 0.6 }); }
-    else if (id === 'vayu') { for (let i = 0; i < 3; i++) { const a = G.time * 30 + i * 2.1; FX.emit('wind', { x: this.pos.x + Math.cos(a) * 0.3, y: this.pos.y + Math.sin(a) * 0.3, z: this.pos.z }, 1, { spd: 0.2, scale: 0.4 }); } }
+    if (id === 'agni') { FX.emit('fire', tp, 4, { spd: 0.5, scale: 0.75 }); FX.emit('fire', this.pos, 2, { spd: 0.3, scale: 0.5 }); FX.emit('ember', tp, 1, { spd: 1 }); }
+    else if (id === 'varuna') { FX.emit('mist', tp, 2, { spd: 0.3, scale: 0.55 }); FX.emit('water', tp, 2, { spd: 0.6, scale: 0.6 }); }
+    else if (id === 'vayu') { for (let i = 0; i < 3; i++) { const a = G.time * 30 + i * 2.1; FX.emit('wind', { x: tp.x + Math.cos(a) * 0.3, y: tp.y + Math.sin(a) * 0.3, z: tp.z }, 1, { spd: 0.2, scale: 0.45 }); } }
     else if (id === 'normal') FX.emit('trail', this.pos, 1, { spd: 0 });
     // entity hits
     let best = null, bt = 2, head = false;
@@ -192,6 +195,40 @@ class Chakra {
 }
 
 const Weapons = {
+  // element made visible at the arrowhead: flames, a water orb, spinning wind rings
+  tipFX(id) {
+    const g = new THREE.Group(); g.position.z = 0.93; g.userData = { id, parts: [] };
+    const hdr = (hex, k) => { const c = new THREE.Color(hex); if (Post.enabled) c.multiplyScalar(k); return c; };
+    const mb = (hex, k, op) => new THREE.MeshBasicMaterial({ color: hdr(hex, k), transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
+    const glow = (hex, k, sc) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: FX.softTex, color: hdr(hex, k), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); s.scale.set(sc, sc, 1); g.add(s); return s; };
+    if (id === 'agni') {
+      const outer = new THREE.Mesh(this._fo || (this._fo = new THREE.ConeGeometry(0.1, 0.6, 12, 1, true).rotateX(-PI / 2).translate(0, 0, -0.18)), mb(0xff4a08, 3.2, 0.8));
+      const mid = new THREE.Mesh(this._fm || (this._fm = new THREE.ConeGeometry(0.07, 0.42, 10, 1, true).rotateX(-PI / 2).translate(0, 0, -0.12)), mb(0xff9a20, 3.6, 0.85));
+      const core = new THREE.Mesh(this._fc || (this._fc = new THREE.ConeGeometry(0.04, 0.26, 8, 1, true).rotateX(-PI / 2).translate(0, 0, -0.06)), mb(0xfff0a0, 4, 0.95));
+      g.add(outer, mid, core); g.userData.parts = [outer, mid, core];
+      glow(0xff7a20, 3, 0.9);
+    } else if (id === 'varuna') {
+      const orb = new THREE.Mesh(this._wo || (this._wo = new THREE.SphereGeometry(0.085, 16, 12)), mb(0x4ab8ff, 2.6, 0.75));
+      const r1 = new THREE.Mesh(this._wr || (this._wr = new THREE.TorusGeometry(0.15, 0.014, 6, 28)), mb(0x9fe0ff, 3, 0.85));
+      const r2 = new THREE.Mesh(this._wr, mb(0x2a8aff, 2.6, 0.7)); r2.rotation.x = PI / 2;
+      g.add(orb, r1, r2); g.userData.parts = [orb, r1, r2];
+      for (let i = 0; i < 4; i++) { const d = new THREE.Mesh(this._wd || (this._wd = new THREE.SphereGeometry(0.025, 8, 6)), mb(0xd8f4ff, 3, 0.9)); d.userData.a = i * PI / 2; g.add(d); g.userData.parts.push(d); }
+      glow(0x3aa8ff, 2.6, 0.85);
+    } else if (id === 'vayu') {
+      for (let i = 0; i < 3; i++) {
+        const r = new THREE.Mesh(this._ar || (this._ar = new THREE.TorusGeometry(1, 0.08, 6, 30)), mb(0xe8fbff, 2.6, 0.75 - i * 0.15));
+        const s = 0.1 + i * 0.055; r.scale.set(s, s, s); r.position.z = -i * 0.16; g.add(r); g.userData.parts.push(r);
+      }
+      glow(0xdff8ff, 2.2, 0.75);
+    }
+    return g;
+  },
+  animTip(g, t) {
+    const u = g.userData, p = u.parts;
+    if (u.id === 'agni') p.forEach((m, i) => { const f = 0.8 + Math.random() * 0.5; m.scale.set(1 + Math.sin(t * 30 + i) * 0.12, 1 + Math.cos(t * 26 + i) * 0.12, f); });
+    else if (u.id === 'varuna') { p[1].rotation.z = t * 5; p[2].rotation.y = t * 4; p[0].scale.setScalar(1 + Math.sin(t * 9) * 0.12); for (let i = 3; i < p.length; i++) { const a = p[i].userData.a + t * 7; p[i].position.set(Math.cos(a) * 0.15, Math.sin(a) * 0.15, -0.04); } }
+    else if (u.id === 'vayu') p.forEach((r, i) => { r.rotation.z = t * (12 + i * 5) * (i % 2 ? -1 : 1); r.rotation.x = Math.sin(t * 6 + i) * 0.3; });
+  },
   chakraMesh() {
     const g = new THREE.Group();
     const shape = new THREE.Shape();

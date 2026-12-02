@@ -42,7 +42,7 @@ Click inside the game window to capture the mouse. **Esc** pauses.
 3. **The Defensive Ring**: Krishna grants **Varuna** and **Vayu**. Bring down the watchtower archers, scatter the shield wall, and quench the burning barricade.
 4. **The Inner Formation**: Krishna grants the **Sudarshana Chakra**. Defeat the three Kaurava Maharathis, who dodge aimed arrows.
 5. **The Chakravyuha Core**: boss fight with Jayadratha. At 60% health he raises a divine shield and summons guardians. After you defeat them, Krishna veils the sun, the shield drops, and Jayadratha becomes enraged.
-6. **Victory**: victory cinematic, then a results screen with score, accuracy, headshots, combo, time, a star rank (Partha, Dhananjaya or Savyasachi) and rewards.
+6. **Vishvarupa darshan & victory**: Krishna reveals his universal form to Arjuna, a towering radiant figure with many arms bearing the chakra, conch, mace and lotus, many faces, a turning cosmic mandala and a sky of stars. Arjuna bows with folded hands. Then a results screen shows score, accuracy, headshots, combo, time, a star rank (Partha, Dhananjaya or Savyasachi) and rewards.
 
 The **sun timer** (30:00) is Arjuna's vow: if the sun sets before Jayadratha falls, the mission fails.
 
@@ -63,6 +63,8 @@ The **sun timer** (30:00) is Arjuna's vow: if the sun sets before Jayadratha fal
 | Esc | Pause | ❚❚ |
 
 ## Divine weapons
+Arjuna carries **every astra from the start**, so you can switch whenever you like. Each element is visible on the arrow: flames burn at the tip of the Agni arrow, a water orb swirls on the Varuna arrow, and wind rings spin around the Vayu arrow, both on the bow and in flight. The Sudarshana Chakra spins beside Arjuna whenever it is selected.
+
 - **Bana** (normal arrow): unlimited. Uses real projectile physics with drop. Headshots deal ×2.2 damage. Shields block it from the front.
 - **Agni Astra** (fire): explodes into flame, sets enemies burning (damage over time) and leaves burning ground. 3 charges, which regenerate.
 - **Varuna Astra** (water): a water wave that slows enemies, puts out fires and quenches the barricade. 3 charges.

@@ -10,6 +10,12 @@ class Player extends Unit {
     this.team = 'pandava'; this.name = 'Arjuna'; this.scale = 1;
     this.rig = Chars.build(Chars.ARJUNA);
     G.scene.add(this.rig.root);
+    // the nocked arrow carries its element at the tip (fire / water / wind)
+    const nock = this.rig.W.bow.userData.arrow; this.nockTips = {};
+    for (const id of ['agni', 'varuna', 'vayu']) { const t = Weapons.tipFX(id); t.visible = false; nock.add(t); this.nockTips[id] = t; }
+    // Sudarshana Chakra hovers, spinning, beside Arjuna whenever it is selected
+    this.chakraPrev = Weapons.chakraMesh(); this.chakraPrev.scale.setScalar(0.3); this.chakraPrev.position.set(-0.36, 0.62, 0.1);
+    this.chakraPrev.visible = false; this.rig.J.chest.add(this.chakraPrev);
     this.vel = new THREE.Vector3();
     this.camYaw = PI; this.camPitch = -0.08;
     this.aimPoint = new THREE.Vector3(); this.trail = []; this.trailBase = 0;
@@ -241,7 +247,7 @@ class Player extends Unit {
     if (ctl && I.interactPressed) G.emit('interact');
     // animate
     Chars.animate(this.rig, {
-      speed: 0, crouch: this.crouch, aim: this.aimAmt, draw: this.drawing ? this.draw : 0, nocked: this.drawing || this.aiming,
+      speed: 0, crouch: this.crouch, aim: this.aimAmt, draw: this.drawing ? this.draw : 0, nocked: this.drawing || this.aiming, pranam: this.pranam,
       pitch: this.camPitch, cast: this.castT > 0 ? Math.min(1, this.castT * 3) : 0,
       hit: this.hitT, victory: this.victory
     }, dt);
@@ -254,10 +260,20 @@ class Player extends Unit {
       bow.userData.glowMat.emissive.setHex(col); bow.userData.glowMat.color.setHex(col);
       bow.userData.glowMat.opacity = 0.25 + (this.drawing ? this.draw * 0.5 : 0) + Math.sin(G.time * 3) * 0.05;
       bow.userData.arrow.children[1].material = this.weapon === 'normal' ? M('ahead', 0xb8bcc8) : (this._amats = this._amats || {})[this.weapon] || (this._amats[this.weapon] = new THREE.MeshStandardMaterial({ color: ARROWS[this.weapon].color, emissive: ARROWS[this.weapon].color, emissiveIntensity: 2 }));
-      if (this.drawing && this.weapon !== 'normal' && Math.random() < 0.5) {
-        const hp = this.rig.J.handL.getWorldPosition(_v3);
-        FX.emit(this.weapon === 'agni' ? 'fire' : this.weapon === 'varuna' ? 'mist' : 'wind', hp, 1, { spd: 0.4, scale: 0.5 });
+      const el = this.nockTips[this.weapon];
+      for (const k in this.nockTips) this.nockTips[k].visible = this.nockTips[k] === el;
+      if (el) {
+        Weapons.animTip(el, G.time);
+        if (bow.userData.arrow.visible && Math.random() < 0.8) {
+          const tip = bow.userData.arrow.localToWorld(_v3.set(0, 0, 0.98));
+          if (this.weapon === 'agni') { FX.emit('fire', tip, 2, { spd: 0.35, up: 1.2, scale: 0.55 }); if (Math.random() < 0.3) FX.emit('ember', tip, 1, { spd: 0.8, up: 1.5 }); }
+          else if (this.weapon === 'varuna') FX.emit(Math.random() < 0.5 ? 'mist' : 'water', tip, 1, { spd: 0.3, scale: 0.45, grav: 2 });
+          else FX.emit('wind', tip, 2, { spd: 1.2, scale: 0.4 });
+        }
       }
+      const cp = this.chakraPrev;
+      cp.visible = this.weapon === 'chakra' && this.canFire('chakra') && this.castT <= 0;
+      if (cp.visible) { cp.rotation.y += dt * 9; cp.position.y = 0.62 + Math.sin(G.time * 3) * 0.03; if (Math.random() < 0.3) FX.emit('gold', cp.getWorldPosition(_v3), 1, { spd: 0.4, scale: 0.4 }); }
     }
     this.placeRig();
   }

@@ -124,6 +124,7 @@ const Main = {
         this.menuCam(rdt);
         G.player.update(dt); G.chariot.update(dt);
       }
+      Darshan.update(dt);
       World.update(dt, G.time); Weather.update(dt); FX.update(dt);
       Story.update(rdt); Cine.update(rdt);
       CamRig.update(rdt);
@@ -212,6 +213,11 @@ const Main = {
         go('story'); Mission.stage1(); Mission.prog('enter1'); Mission.prog('drums'); Mission.bhimaKills = 4; Mission.twinKills = 2; Story.clear();
         P.reset(World.posAt(0.9, 80), 0); face(World.posAt(1.4, 80));
         T(600, () => UI.objPanel(true)); freeze(900); return;
+      }
+      if (shot === 'darshan') {
+        go('boss'); T(100, () => { Cine.skip(); Story.clear(); P.reset(World.posAt(0.7, 12), 0.7 + PI); face(U.v3(0, 0, 0)); Mission.won = true; Mission.timerOn = false; Mission.boss.alive = false; Mission.boss.rig.root.visible = false; UI.bossBar(null);
+          Darshan.begin(() => { }); });
+        T(14500, () => { G.freeze = true; document.title = 'READY'; }); return;
       }
       if (shot === 'results') {
         go('story'); Story.clear();

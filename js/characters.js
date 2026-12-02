@@ -341,6 +341,7 @@ const Chars = {
       const r = p.roll; hipsY = 0.98 - Math.sin(r * PI) * 0.55;
       T.hips.x = r * TAU; T.thighL.x = T.thighR.x = -1.6 * Math.sin(r * PI); T.kneeL.x = T.kneeR.x = 2.0 * Math.sin(r * PI); T.spine.x = 0.8 * Math.sin(r * PI);
     }
+    if (p.pranam) { T.shoulderL.x = -0.85; T.shoulderR.x = -0.85; T.shoulderL.z = -0.42; T.shoulderR.z = 0.42; T.elbowL.x = -1.95; T.elbowR.x = -1.95; T.elbowL.y = 0.25; T.elbowR.y = -0.25; T.head.x = -0.3; T.spine.x = 0.08; }
     if (p.victory) { T.shoulderL.x = -2.9; T.shoulderR.x = -2.7; T.shoulderR.z = -0.4; T.elbowR.x = -0.3; T.head.x = -0.3; T.chest.x = -0.15; }
     if (p.wave) { T.shoulderR.x = -2.6; T.elbowR.x = -0.5 + Math.sin(G.time * 8) * 0.4; }
     if (p.point) { T.shoulderR.x = -1.5; T.shoulderR.y = -0.2; T.elbowR.x = 0; }

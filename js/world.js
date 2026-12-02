@@ -594,6 +594,7 @@ const Weather = {
     dusk:    { top: [.2, .22, .42], hor: [1.0, .55, .3], bot: [.45, .32, .28], sun: [1, .58, .3], elev: 0.1, az: 3.9, fog: 0.0034, dust: 0.3, sunI: 2.8, hemi: 0.7, cloud: 0.55, cloudCol: [1, .62, .45], storm: 0, exposure: 1.15, rays: 0.95, shafts: 1 },
     storm:   { top: [.12, .12, .2], hor: [.62, .36, .28], bot: [.28, .22, .2], sun: [1, .52, .3], elev: 0.08, az: 4.0, fog: 0.005, dust: 0.6, sunI: 1.8, hemi: 0.55, cloud: 0.95, cloudCol: [.3, .26, .3], storm: 1, exposure: 1.2, rays: 0.9, shafts: 0.4 },
     eclipse: { top: [.02, .02, .05], hor: [.3, .08, .06], bot: [.1, .07, .07], sun: [.6, .2, .1], elev: 0.05, az: 4.0, fog: 0.006, dust: 0.25, sunI: 0.4, hemi: 0.3, cloud: 0.8, cloudCol: [.12, .08, .1], storm: 0.3, sunVis: 0, exposure: 1.6, rays: 0, shafts: 0 },
+    darshan: { top: [.04, .03, .16], hor: [1.0, .72, .36], bot: [.22, .14, .16], sun: [1, .85, .55], elev: 0.3, az: 4.0, fog: 0.0018, dust: 0, sunI: 2.2, hemi: 1.15, cloud: 0.25, cloudCol: [1, .78, .45], storm: 0, sunVis: 0, exposure: 1.2, rays: 0, shafts: 0.7 },
     victory: { top: [.3, .5, .86], hor: [1.0, .82, .56], bot: [.6, .52, .42], sun: [1, .86, .6], elev: 0.14, az: 4.0, fog: 0.0024, dust: 0.1, sunI: 3.4, hemi: 1.0, cloud: 0.35, cloudCol: [1, .86, .7], storm: 0, exposure: 1.1, rays: 0.9, shafts: 1 }
   },
   cur: null, from: null, to: null, k: 1, dur: 1, sunDir: new THREE.Vector3(), flashT: 0, nextBolt: 5,

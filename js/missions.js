@@ -127,6 +127,7 @@ const Mission = {
   /* ======================= STORY ======================= */
   startStory() {
     Weather.set('dawn', 0);
+    G.player.unlockAll();
     this.timer = 30 * 60; this.timerOn = true;
     this.spawnAllies();
     this.spawnHerbs();
@@ -209,7 +210,7 @@ const Mission = {
   stage1() {
     this.setStage(1, 'Enter the Formation', U.v3(0, 0, 108));
     G.player.unlock('agni');
-    Story.say('Krishna', 'Take Agni, the fire of the gods. Press 2 to nock it. Its flames spread and burn whoever they touch.');
+    Story.say('Krishna', 'Every astra is already in your quiver, Partha. Agni, the fire arrow, spreads flames that burn whoever they touch.');
     Story.say('Krishna', 'The outer gate stands open. They want you inside. Enter, and silence the war drums that summon their reinforcements.');
     this.addObj('enter1', 'Breach the Outer Ring gate', 1);
     this.addObj('drums', 'Silence the Kaurava war drums', 2);
@@ -274,7 +275,7 @@ const Mission = {
   stage2() {
     this.setStage(2, 'The Defensive Ring', World.posAt(2.2, 63));
     G.player.unlock('varuna'); setTimeout(() => G.player.unlock('vayu', true), 50);
-    Story.say('Krishna', 'Here they fight from towers and behind shields. I give you Varuna, the waters, press 3, and Vayu, the storm wind, press 4.');
+    Story.say('Krishna', 'Here they fight from towers and behind shields. Call on Varuna, the waters, and Vayu, the storm wind.');
     Story.say('Krishna', 'Vayu scatters shield walls and hurls archers from their towers. Varuna quenches fire and slows the enemy.');
     this.addObj('towers', 'Bring down the tower archers', 3);
     this.addObj('wall', 'Break the shield wall (Vayu Astra scatters it)', 5);
@@ -296,7 +297,7 @@ const Mission = {
     this.setStage(3, 'The Inner Formation', World.posAt(4.283, 41));
     Weather.set('day', 10);
     G.player.unlock('chakra');
-    Story.say('Krishna', 'The Maharathis guard the inner wheel. Take my own weapon, Partha: the Sudarshana Chakra. Press 5. It will seek them out and return to your hand.');
+    Story.say('Krishna', 'The Maharathis guard the inner wheel. Loose my Sudarshana Chakra, Partha. It will seek them out and return to your hand.');
     this.addObj('elites', 'Defeat the Kaurava Maharathis', 3);
   },
   // ---------- Stage 5: the core ----------
@@ -351,13 +352,8 @@ const Mission = {
     for (const u of G.units) if (u.team === 'kaurava' && u.alive && !u.isStructure) { u.retreatT = 99; u.state = 'retreat'; }
     this.later(() => {
       Sfx.victory();
-      Cine.play([
-        { from: () => ({ p: [P.pos.x + 5, 2, P.pos.z + 5], l: [P.pos.x, 1.6, P.pos.z] }), to: () => ({ p: [P.pos.x - 5, 3.5, P.pos.z + 4], l: [P.pos.x, 1.8, P.pos.z] }), dur: 7,
-          lines: [['Narrator', 'The sun returns. Jayadratha has fallen, and the Chakravyuha is broken.'],
-                  ['Krishna', 'Your vow is kept, Dhananjaya. You fought without hatred and without fear. That is dharma.']] },
-        { from: () => ({ p: [P.pos.x - 5, 3.5, P.pos.z + 4], l: [P.pos.x, 1.8, P.pos.z] }), to: { p: [60, 70, 90], l: [0, 0, 0] }, dur: 7,
-          lines: [['Arjuna', 'Abhimanyu, my son. The wheel that took you is broken.']] }
-      ], () => this.finish(true));
+      Story.say('Narrator', 'The sun returns. Jayadratha has fallen, and the vow of Arjuna is kept.');
+      this.later(() => Darshan.begin(() => this.finish(true)), 2600);
     }, 1600);
   },
 

@@ -11,7 +11,7 @@ class KrishnaChariot {
     this.chariot.traverse(o => { if (o.isMesh) o.castShadow = true; });
     g.add(this.chariot);
     // Hanuman banner (Kapidhvaja)
-    World.makeFlag(this.chariot, U.v3(-1.05, 1.0, 0.85), 'pandava', 3.3);
+    this.flagGrp = World.makeFlag(this.chariot, U.v3(-1.2, 1.0, -0.9), 'pandava', 3.0);
     // horses
     this.horses = [];
     [[-1.1, 3.6], [-0.37, 3.6], [0.37, 3.6], [1.1, 3.6]].forEach(([x, z]) => {
@@ -106,6 +106,8 @@ class KrishnaChariot {
     Chars.animate(this.krishna, { seated: true, talk: this.talkT > 0, point: this.pointT > 0 }, dt || 0.016);
     this.krishna.J.shoulderL.rotation.x = this.krishna.J.shoulderR.rotation.x = -0.9 + Math.sin(G.time * 6) * 0.06 * Math.min(1, Math.abs(spd) / 6);
     if (this.pointT > 0) this.pointT -= dt;
+    // the Hanuman banner steps aside when the camera rides close to it
+    if (this.flagGrp && G.camera) { const fp = this.flagGrp.getWorldPosition(_v2); fp.y += 2; this.flagGrp.visible = G.state === 'menu' || fp.distanceTo(G.camera.position) > 4.2; }
     this.aura.material.opacity = 0.28 + Math.sin(t * 2) * 0.08;
     this.halo.rotation.z = t * 0.5;
   }
